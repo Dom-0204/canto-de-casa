@@ -1,0 +1,315 @@
+{
+  "theme": "light",
+  "archetype": "ORGANIC & EARTHY / WARM POPULAR BRAZILIAN GOURMET",
+  "emotional_tone": "Acolhedor, apetitoso, popular e ágil — o calor da comida caseira com a conveniência do delivery moderno.",
+  "colors": {
+    "surfaces": [
+      {
+        "name": "page",
+        "kind": "solid",
+        "bg": "#FFFDF9",
+        "on_bg": "#2A1810",
+        "on_bg_muted": "#7C5D4F",
+        "roles": {
+          "link": "#C83803",
+          "error": "#B91C1C",
+          "success": "#15803D",
+          "warning": "#B45309"
+        }
+      },
+      {
+        "name": "panel",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#2A1810",
+        "on_bg_muted": "#7C5D4F",
+        "roles": {
+          "border": "#F3E8DF",
+          "highlight": "#FFF7ED"
+        }
+      },
+      {
+        "name": "warm_creme",
+        "kind": "solid",
+        "bg": "#FFF8EE",
+        "on_bg": "#2A1810",
+        "on_bg_muted": "#7C5D4F",
+        "roles": {
+          "accent_chip": "#F59E0B"
+        }
+      },
+      {
+        "name": "badge_accent",
+        "kind": "solid",
+        "bg": "#FEF3C7",
+        "on_bg": "#92400E",
+        "on_bg_muted": "#B45309"
+      },
+      {
+        "name": "primary_cta",
+        "kind": "solid",
+        "bg": "#D9381E",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#FEE2E2"
+      },
+      {
+        "name": "secondary_amber",
+        "kind": "solid",
+        "bg": "#F59E0B",
+        "on_bg": "#1C1917",
+        "on_bg_muted": "#78350F"
+      },
+      {
+        "name": "floating_cart",
+        "kind": "solid",
+        "bg": "#1C120C",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#D6C7C0",
+        "roles": {
+          "accent_price": "#FBBF24"
+        }
+      },
+      {
+        "name": "bottom_nav",
+        "kind": "glass",
+        "contrast_against": "#FFFFFF",
+        "guarantee": "backdrop-blur-xl bg-white/95 border-t border-[#F3E8DF] shadow-[0_-4px_20px_rgba(0,0,0,0.06)]",
+        "on_bg": "#2A1810",
+        "on_bg_muted": "#8C7368"
+      },
+      {
+        "name": "hero_banner",
+        "kind": "gradient",
+        "contrast_against": "#7F1D1D",
+        "guarantee": "bg-gradient-to-r from-[#8B1D0E] via-[#A82810] to-[#C83803] text-white",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#FED7AA",
+        "roles": {
+          "badge": "#FEF08A"
+        }
+      },
+      {
+        "name": "admin_header",
+        "kind": "solid",
+        "bg": "#1E140F",
+        "on_bg": "#FAF5F0",
+        "on_bg_muted": "#A8968C"
+      }
+    ],
+    "brand": {
+      "vermelho_pastelaria": "#D9381E",
+      "laranja_fogo": "#EA580C",
+      "amarelo_ouro": "#F59E0B",
+      "amarelo_claro": "#FEF3C7",
+      "creme_suave": "#FFFDF9",
+      "creme_fundo_card": "#FFF8EE",
+      "marrom_terra_texto": "#2A1810",
+      "marrom_neutro_borda": "#E8DDD5",
+      "verde_pix": "#16A34A"
+    },
+    "accent": "#D9381E",
+    "on_accent": "#FFFFFF"
+  },
+  "typography": {
+    "font_heading": "'Plus Jakarta Sans', sans-serif",
+    "font_body": "'DM Sans', sans-serif",
+    "font_mono": "'JetBrains Mono', monospace",
+    "css_font_import": "@import '@fontsource-variable/plus-jakarta-sans';\n@import '@fontsource-variable/dm-sans';",
+    "scale_px": {
+      "display": 52,
+      "h1": 36,
+      "h2": 26,
+      "h3": 20,
+      "body": 16,
+      "caption": 14
+    },
+    "tracking": {
+      "tight": "-0.025em",
+      "wide_label": "0.08em"
+    }
+  },
+  "entry_surfaces": {
+    "/": "mobile-first food delivery header with store status badge (Aberta/Fechada), category horizontal scroll tabs, live search, and bento product feed with instant customization modal and sticky cart pill",
+    "/carrinho": "streamlined order review surface with editable items, quantity step counters, upsell add-on carousel, and direct checkout CTA",
+    "/checkout": "focused single-step delivery form with Retirada/Entrega switch, Brazilian CEP/bairro autofill, payment selection (Pix QR/copia-e-cola, Cartão, Dinheiro com troco) and WhatsApp direct order submit",
+    "/pedido/:id": "live order tracker with 4-step visual progress status timeline, animated cooking indicator, order summary details, and direct WhatsApp support trigger",
+    "/admin": "protected admin console with live audio/visual order ping, quick status changer (Recebido -> Em Preparo -> Saiu -> Entregue), store open toggle, and inline menu price/pause editor"
+  },
+  "spacing_and_layout": {
+    "container_max_width": "max-w-md md:max-w-4xl lg:max-w-6xl mx-auto",
+    "mobile_padding": "px-4 pt-3 pb-24",
+    "touch_target_min_px": 44,
+    "bottom_nav_height_px": 64,
+    "floating_cart_bottom_offset": "bottom-[72px]",
+    "radius_system": {
+      "card": "rounded-2xl",
+      "button": "rounded-full",
+      "badge": "rounded-full",
+      "sheet": "rounded-t-3xl"
+    }
+  },
+  "key_components": {
+    "Header": {
+      "path": "frontend/src/components/Header.tsx",
+      "description": "Sticky branded header with Canto de Casa warm badge, operational status (Aberta até 23h), phone/delivery highlight and fast search input."
+    },
+    "BottomNavigation": {
+      "path": "frontend/src/components/BottomNavigation.tsx",
+      "description": "Native-like 4-item bottom bar (Cardápio, Carrinho com badge, Meus Pedidos/Rastreio, Admin) with active warm glow and 44px+ touch area."
+    },
+    "CategoryChips": {
+      "path": "frontend/src/components/CategoryChips.tsx",
+      "description": "Smooth horizontal scrolling pill tabs (Todos, Pastéis Especiais, Pizzas Artesanais, Esfihas Abertas, Doces, Bebidas) with active terracotta fill."
+    },
+    "ProductCard": {
+      "path": "frontend/src/components/ProductCard.tsx",
+      "description": "High-conversion product card featuring crisp photography, badge for best-sellers, starting price, and prominent '+ Adicionar' trigger."
+    },
+    "ProductCustomizerSheet": {
+      "path": "frontend/src/components/ProductCustomizerSheet.tsx",
+      "description": "Bottom sheet modal for selecting size (Ex: Média R$35,00 vs Grande R$40,00), dynamic add-on checkboxes with conditional pricing (+R$4 pizza, +R$2 pastel/esfiha), notes (Sem cebola), and sticky 'Adicionar ao Pedido' button with live updated price calculation."
+    },
+    "FloatingCartBar": {
+      "path": "frontend/src/components/FloatingCartBar.tsx",
+      "description": "Persistent dark terracotta pill at screen bottom showing total items, animated price update, and 'Ver Sacola' button with slide-up animation."
+    },
+    "DeliveryAddressForm": {
+      "path": "frontend/src/components/DeliveryAddressForm.tsx",
+      "description": "Optimized delivery fields: Nome, Telefone/WhatsApp, Endereço, Número, Bairro, Ponto de Referência with Entrega Grátis highlight."
+    },
+    "PaymentSelector": {
+      "path": "frontend/src/components/PaymentSelector.tsx",
+      "description": "Interactive payment method tabs (Pix com chave copia-e-cola e QR code automático, Cartão Entrega Débito/Crédito, Dinheiro com campo 'Precisa de troco para quanto?')."
+    },
+    "OrderTimeline": {
+      "path": "frontend/src/components/OrderTimeline.tsx",
+      "description": "Real-time step indicator: 1. Pedido Recebido -> 2. No Forno/Fritadeira -> 3. Saiu para Entrega -> 4. Entregue. Includes estimated time and 'Falar no WhatsApp'."
+    },
+    "AdminOrderCard": {
+      "path": "frontend/src/components/AdminOrderCard.tsx",
+      "description": "High-contrast ticket card for restaurant kitchen, showing time elapsed, items list with notes highlighted in yellow, customer address, payment method, and one-click status transition buttons with sound notification integration."
+    },
+    "AdminMenuManager": {
+      "path": "frontend/src/components/AdminMenuManager.tsx",
+      "description": "Fast table/grid to edit item base prices, toggle sizes availability, and instant switch to pause item ('Esgotado') in real-time."
+    }
+  },
+  "motion_and_interactions": {
+    "sheet_transition": "spring { damping: 25, stiffness: 300 }",
+    "cart_pulse": "animate-scale-up on item addition",
+    "active_category_layoutId": "activeCategoryIndicator for smooth layout shift",
+    "sound_fx": "Web Audio API synth beep for new incoming orders in Admin panel without requiring external audio files"
+  },
+  "accessibility": {
+    "contrast_standard": "WCAG AA (minimum 4.5:1 for all text elements)",
+    "focus_ring": "focus-visible:ring-2 focus-visible:ring-[#D9381E] focus-visible:ring-offset-2",
+    "touch_accessibility": "All tappable items >= 48px height, no text smaller than 14px for interactive labels",
+    "aria_live": "Polite status announce on cart updates and order status changes"
+  },
+  "media_assets": {
+    "hero_logo_mark": "Pastelaria Canto de Casa (House + Wheat/Flame icon)",
+    "image_urls": [
+      {
+        "category": "pastel",
+        "description": "Pastel crocante dourado recheado",
+        "url": "https://images.pexels.com/photos/6054485/pexels-photo-6054485.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+      },
+      {
+        "category": "pastel_combo",
+        "description": "Porção de pastéis fritos servidos",
+        "url": "https://images.pexels.com/photos/15010282/pexels-photo-15010282.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+      },
+      {
+        "category": "pizza",
+        "description": "Pizza de queijo com fatia puxando queijo derretido",
+        "url": "https://images.unsplash.com/photo-1520201163981-8cc95007dd2a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHw0fHxhcnRpc2FuJTIwcGl6emElMjBzbGljZSUyMGNoZWVzZXxlbnwwfHx8fDE3ODU0NTgzMDV8MA&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "category": "pizza_pepperoni",
+        "description": "Pizza de pepperoni e calabresa especial",
+        "url": "https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHwyfHxhcnRpc2FuJTIwcGl6emElMjBzbGljZSUyMGNoZWVzZXxlbnwwfHx8fDE3ODU0NTgzMDV8MA&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "category": "esfiha",
+        "description": "Esfihas artesanais assadas douradas",
+        "url": "https://images.pexels.com/photos/36933437/pexels-photo-36933437.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+      },
+      {
+        "category": "esfiha_combo",
+        "description": "Bandeja de salgados e esfihas",
+        "url": "https://images.pexels.com/photos/36933440/pexels-photo-36933440.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+      }
+    ]
+  },
+  "menu_seed_structure": {
+    "categories": [
+      { "id": "pasteis", "name": "Pastéis Tradicionais & Especiais", "icon": "Flame" },
+      { "id": "pizzas", "name": "Pizzas no Forno", "icon": "Pizza" },
+      { "id": "esfihas", "name": "Esfihas Abertas", "icon": "Utensils" },
+      { "id": "bebidas", "name": "Bebidas & Sucos", "icon": "Coffee" },
+      { "id": "doces", "name": "Sobremesas & Pastéis Doces", "icon": "Sparkles" }
+    ],
+    "sample_products": [
+      {
+        "id": "pastel-carne-queijo",
+        "category": "pasteis",
+        "name": "Pastel Especial de Carne com Queijo",
+        "description": "Massa artesanal super crocante, recheio farto de carne moída temperada com ervas finas e queijo derretido.",
+        "base_price": 16.00,
+        "image": "https://images.pexels.com/photos/6054485/pexels-photo-6054485.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "has_sizes": false,
+        "addon_price": 2.00,
+        "available_addons": ["Bacon Crocante (+R$ 2,00)", "Catupiry Original (+R$ 2,00)", "Ovo Cozido (+R$ 2,00)", "Azeitona Extra (+R$ 2,00)"]
+      },
+      {
+        "id": "pizza-calabresa",
+        "category": "pizzas",
+        "name": "Pizza de Calabresa Artesanal",
+        "description": "Molho de tomate pelati caseiro, fatias selecionadas de calabresa defumada, cebola roxa fatiada e orégano fresco.",
+        "base_price": 35.00,
+        "image": "https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHwyfHxhcnRpc2FuJTIwcGl6emElMjBzbGljZSUyMGNoZWVzZXxlbnwwfHx8fDE3ODU0NTgzMDV8MA&ixlib=rb-4.1.0&q=85",
+        "has_sizes": true,
+        "sizes": [
+          { "name": "Média (6 fatias)", "price": 35.00 },
+          { "name": "Grande (8 fatias)", "price": 40.00 }
+        ],
+        "addon_price": 4.00,
+        "available_addons": ["Borda Recheada Catupiry (+R$ 4,00)", "Borda Recheada Cheddar (+R$ 4,00)", "Mussarela Extra (+R$ 4,00)", "Bacon em Cubos (+R$ 4,00)"]
+      },
+      {
+        "id": "esfiha-carne",
+        "category": "esfihas",
+        "name": "Esfiha Aberta de Carne com Limão",
+        "description": "Massa fofinha e dourada, temperada com cebola, tomate picadinho e limão espremido na hora.",
+        "base_price": 6.50,
+        "image": "https://images.pexels.com/photos/36933437/pexels-photo-36933437.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "has_sizes": false,
+        "addon_price": 2.00,
+        "available_addons": ["Queijo Gratinado (+R$ 2,00)", "Catupiry (+R$ 2,00)"]
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Locale conventions for Brazil (pt-BR): Currency display MUST strictly be 'R$ 00,00' format with comma for decimals (e.g., R$ 35,00).",
+    "Mobile-First Architecture: Ensure header, category bar, food grid, floating cart pill, and bottom navigation bar work flawlessly on 360px - 430px viewports (standard smartphones) as well as expanding smoothly for desktop.",
+    "Data persistence: Cart items, quantities, selected size, and checked add-ons MUST persist in localStorage so page reloads do not wipe user order.",
+    "Sound Notification for Admin: Implement an audio beep generator using Web Audio API (or synthesized oscillator) on the admin screen when a new order arrives, with an interactive enable/test sound button.",
+    "Pix & WhatsApp Integration: Checkout generates instant mock Pix string ('00020126580014br.gov.bcb.pix...') with a copy-to-clipboard button and SVG QR Code. Also provide a direct 'Enviar Pedido pelo WhatsApp' button formatted with line breaks and items summary.",
+    "Shadcn base-nova contract: Remember that select uses `onValueChange={(val: string) => ...}` and Dialog / Sheet components do NOT use `asChild`; use `render={<Button />}` or standard triggers.",
+    "Data Test IDs: Add `data-testid` to all interactive buttons (category tabs, add to cart, open sheet, checkout submit, payment radio options, admin status triggers)."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "You tend to converge toward generic, 'on distribution' outputs. In frontend design, this creates what users call the 'AI slop' aesthetic. Avoid this: make creative, distinctive frontends that surprise and delight.",
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "You MUST NOT apply universal transition (e.g. `transition: all`). Always add transitions for specific interactive elements.",
+    "You MUST NOT center align the app container, i.e. no app-wide `text-align: center` rule in the CSS entry.",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations & color relevant to the app style.",
+    "NEVER: use AI assistant Emoji characters like 🤖🧠💭💡🔮🎯 for icons. Use lucide-react icons instead.",
+    "Every interaction needs micro-animations - hover states, transitions, and entrance animations. Static = dead.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Main agent relies on provided image URLs. NEVER use placeholder images."
+  ]
+}
