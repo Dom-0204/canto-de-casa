@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, Minus, Plus, ShoppingBag, Trash2, TriangleAlert } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BottomNavigation } from "@/components/BottomNavigation";
+import { CouponBox } from "@/components/CouponBox";
 import { Header } from "@/components/Header";
 import { buttonVariants } from "@/components/ui/button";
 import { apiGet } from "@/lib/api";
@@ -115,6 +116,10 @@ export default function CartPage() {
               })}
             </ul>
 
+            <div className="mt-4">
+              <CouponBox subtotal={cart.subtotal} />
+            </div>
+
             <div className="mt-4 rounded-2xl border border-[#E8DDD5] bg-card p-4" data-testid="cart-summary">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-[#7C5D4F]">Subtotal</span>
@@ -124,10 +129,16 @@ export default function CartPage() {
                 <span className="text-[#7C5D4F]">Entrega</span>
                 <span className="font-bold text-green-700" data-testid="cart-delivery-fee">Grátis</span>
               </div>
+              {cart.discount > 0 && cart.coupon && (
+                <div className="mt-1 flex items-center justify-between text-sm">
+                  <span className="text-green-700">Desconto (cupom {cart.coupon.code})</span>
+                  <span className="font-bold text-green-700" data-testid="cart-discount">−{brl(cart.discount)}</span>
+                </div>
+              )}
               <div className="mt-2 flex items-center justify-between border-t border-[#F3E8DF] pt-2">
                 <span className="font-heading text-base font-extrabold">Total</span>
                 <span data-testid="cart-total" className="font-heading text-xl font-extrabold text-[#D9381E]">
-                  {brl(cart.subtotal)}
+                  {brl(cart.subtotal - cart.discount)}
                 </span>
               </div>
               <Link

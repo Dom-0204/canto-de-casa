@@ -1,14 +1,18 @@
 import type { LucideIcon } from "lucide-react";
-import { Coffee, Flame, Pizza, Sparkles, Utensils, UtensilsCrossed } from "lucide-react";
+import { Citrus, Coffee, Croissant, Flame, Pizza, Sparkles, Utensils, UtensilsCrossed } from "lucide-react";
 import { motion } from "motion/react";
 import type { Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<string, LucideIcon> = {
+  "pasteis-gigantes": Flame,
   pasteis: Flame,
   pizzas: Pizza,
   esfihas: Utensils,
+  calzones: Croissant,
+  sucos: Citrus,
   bebidas: Coffee,
+  diversos: UtensilsCrossed,
   doces: Sparkles,
 };
 

@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException, Response
 
+from lib.coupons import coupon_discount
 from lib.db import db
 from lib.pix import pix_payload as build_pix_payload, pix_svg
 from models.orders import Address, Order, OrderAddon, OrderCreate, OrderItem
@@ -86,7 +87,23 @@ async def create_order(body: OrderCreate):
         items.append(item)
 
     delivery_fee = 0.0  # cidade pequena — entrega grátis (ajustável no futuro)
-    total = round(subtotal + delivery_fee, 2)
+
+    discount = 0.0
+    coupon_code_norm = None
+    if body.coupon_code:
+        code = body.coupon_code.strip().upper()
+        coupon = await db.coupons.find_one({"code": code})
+        if not coupon or not coupon.get("active", False):
+            raise HTTPException(status_code=400, detail="Cupom inválido ou inativo")
+        discount = coupon_discount(coupon, subtotal)
+        if discount is None:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Este cupom exige pedido mínimo de R$ {coupon.get('min_order', 0):.2f}",
+            )
+        coupon_code_norm = code
+
+    total = round(max(subtotal + delivery_fee - discount, 0.0), 2)
 
     change_for = body.change_for
     if body.payment_method != "dinheiro":
@@ -110,6 +127,8 @@ async def create_order(body: OrderCreate):
         items=items,
         subtotal=subtotal,
         delivery_fee=delivery_fee,
+        discount=discount,
+        coupon_code=coupon_code_norm,
         total=total,
         pix_payload=build_pix_payload(total, code) if body.payment_method == "pix" else None,
         created_at=now,

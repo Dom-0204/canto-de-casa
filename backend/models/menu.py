@@ -1,4 +1,4 @@
-"""Menu catalog models: categories, products (with sizes), add-ons, and admin patches."""
+"""Menu catalog models: categories, products (with sizes), add-ons, and admin payloads."""
 
 from pydantic import BaseModel, Field
 
@@ -42,7 +42,13 @@ class MenuResponse(BaseModel):
     whatsapp: str = ""
 
 
-# ---- Admin patches ----
+# ---- Admin payloads ----
+
+class SizeIn(BaseModel):
+    """Size without id — used on create (the server assigns ids)."""
+    name: str = Field(min_length=1, max_length=40)
+    price: float = Field(ge=0)
+
 
 class SizePatch(BaseModel):
     id: str
@@ -50,14 +56,35 @@ class SizePatch(BaseModel):
     price: float = Field(ge=0)
 
 
+class ProductCreate(BaseModel):
+    category_id: str
+    name: str = Field(min_length=2, max_length=80)
+    description: str = Field(default="", max_length=300)
+    image: str | None = None
+    sizes: list[SizeIn] = Field(min_length=1, max_length=6)
+
+
 class ProductPatch(BaseModel):
     available: bool | None = None
+    name: str | None = Field(default=None, min_length=2, max_length=80)
+    description: str | None = Field(default=None, max_length=300)
+    image: str | None = None  # explicit null clears the photo (checked via model_fields_set)
     sizes: list[SizePatch] | None = None
 
 
-class AddonPatch(BaseModel):
-    available: bool
+class CategoryCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=60)
+    addon_price: float = Field(default=0, ge=0)
 
 
 class CategoryPatch(BaseModel):
-    addon_price: float = Field(ge=0)
+    name: str | None = Field(default=None, min_length=2, max_length=60)
+    addon_price: float | None = Field(default=None, ge=0)
+
+
+class AddonCreate(BaseModel):
+    category_id: str
+    name: str = Field(min_length=2, max_length=60)
+
+class AddonPatch(BaseModel):
+    available: bool

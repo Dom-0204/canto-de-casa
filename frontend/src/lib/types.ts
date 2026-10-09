@@ -83,6 +83,8 @@ export interface Order {
   items: OrderItem[];
   subtotal: number;
   delivery_fee: number;
+  discount: number;
+  coupon_code: string | null;
   total: number;
   pix_payload: string | null;
   created_at: string;
@@ -105,6 +107,7 @@ export interface OrderCreatePayload {
   payment_method: PaymentMethod;
   change_for: number | null;
   notes: string;
+  coupon_code: string | null;
   items: OrderItemIn[];
 }
 
@@ -113,4 +116,56 @@ export interface StoreSettings {
   open: boolean;
   whatsapp: string;
   updated_at: string | null;
+}
+
+export interface ImageUpload {
+  id: string;
+  url: string;
+}
+
+export type CouponType = "percentual" | "fixo";
+
+export interface Coupon {
+  id: string;
+  code: string;
+  type: CouponType;
+  value: number;
+  min_order: number;
+  description: string;
+  active: boolean;
+  created_at: string;
+}
+
+export interface CouponValidation {
+  code: string;
+  type: CouponType;
+  value: number;
+  min_order: number;
+  discount: number;
+  description: string;
+}
+
+export interface TopProduct {
+  name: string;
+  qty: number;
+  revenue: number;
+}
+
+export interface DashboardData {
+  today_revenue: number;
+  today_orders: number;
+  avg_ticket: number;
+  pending_count: number;
+  preparing_count: number;
+  ready_count: number;
+  top_products: TopProduct[];
+  paused_products: string[];
+}
+
+export interface CustomerEntry {
+  phone: string;
+  name: string;
+  orders_count: number;
+  total_spent: number;
+  last_order: string;
 }

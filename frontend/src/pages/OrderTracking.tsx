@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Copy, Flame, MessageCircle, RefreshCcw } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { Check, Copy, Flame, MessageCircle, RefreshCcw, RotateCcw } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Header } from "@/components/Header";
 import { BottomNavigation } from "@/components/BottomNavigation";
@@ -12,6 +12,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiGet } from "@/lib/api";
 import { brl, PAYMENT_LABEL, shortDate, STATUS_LABEL } from "@/lib/format";
 import type { MenuResponse, Order } from "@/lib/types";
+import { useCart } from "@/lib/cart";
+import { reorderIntoCart } from "@/lib/reorder";
 import { orderMessage, storeWhatsappLink } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
@@ -42,6 +44,21 @@ export default function OrderTracking() {
     retry: false,
   });
   const whatsapp = menu.data?.whatsapp ?? "";
+  const { addItem } = useCart();
+  const navigate = useNavigate();
+
+  const handleReorder = () => {
+    if (!order.data || !menu.data) return;
+    const { added, problems } = reorderIntoCart(order.data, menu.data, addItem);
+    if (added === 0) {
+      toast.error("Nenhum item deste pedido está disponível agora");
+      return;
+    }
+    if (problems.length > 0) {
+      toast.warning("Alguns itens mudaram", { description: problems.slice(0, 3).join(" · ") });
+    }
+    navigate("/carrinho");
+  };
 
   const copyPix = async () => {
     if (!order.data?.pix_payload) return;
@@ -113,7 +130,8 @@ export default function OrderTracking() {
                     Pague com Pix para confirmar
                   </CardTitle>
                   <p className="text-xs text-[#7C5D4F]">
-                    Escaneie o QR Code ou copie o código — o valor de {brl(order.data.total)} já vem preenchido.
+                    Escaneie o QR Code ou copie o código — o valor de {brl(order.data.total)} já vem preenchido. O
+                    preparo começa após a confirmação do pagamento pela loja.
                   </p>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center gap-3">
@@ -196,6 +214,12 @@ export default function OrderTracking() {
                   </p>
                   {order.data.notes && <p>Obs: {order.data.notes}</p>}
                 </div>
+                {order.data.discount > 0 && order.data.coupon_code && (
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-green-700">Cupom {order.data.coupon_code}</span>
+                    <span className="font-bold text-green-700" data-testid="tracking-discount">−{brl(order.data.discount)}</span>
+                  </div>
+                )}
                 <div className="flex items-center justify-between border-t border-[#F3E8DF] pt-2">
                   <span className="font-heading text-base font-extrabold">Total</span>
                   <span data-testid="tracking-total" className="font-heading text-xl font-extrabold text-[#D9381E]">
@@ -213,6 +237,15 @@ export default function OrderTracking() {
               >
                 Fazer novo pedido
               </Link>
+              <Button
+                type="button"
+                variant="outline"
+                data-testid="tracking-reorder"
+                onClick={handleReorder}
+                className="h-12 rounded-full border-[#E8DDD5] px-4 text-sm font-extrabold text-[#2A1810]"
+              >
+                <RotateCcw className="h-4 w-4" /> Pedir novamente
+              </Button>
               <Button
                 type="button"
                 variant="outline"

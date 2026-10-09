@@ -1,7 +1,9 @@
-"""Idempotent seed for Canto de Casa: categories, products (sizes), add-ons, store settings.
+"""Seed do cardápio REAL da Canto de Casa (extraído de ementa.pdf) + settings.
 
 Run: cd /app/backend && python seed.py
-Safe to re-run — upserts by id; store settings use $setOnInsert so admin edits survive reseeds.
+Idempotente: upsert por id; itens legados do cardápio de exemplo são removidos.
+Re-seedar restaura o cardápio original (preços/pausas editados no painel voltam ao padrão).
+WhatsApp é sincronizado do env STORE_WHATSAPP a cada execução.
 """
 
 import asyncio
@@ -17,11 +19,14 @@ IMG_ESFIHA = "https://images.pexels.com/photos/36933437/pexels-photo-36933437.jp
 IMG_ESFIHA_COMBO = "https://images.pexels.com/photos/36933440/pexels-photo-36933440.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
 
 CATEGORIES = [
-    {"id": "pasteis", "name": "Pastéis", "addon_price": 2.0, "sort_order": 1},
-    {"id": "pizzas", "name": "Pizzas", "addon_price": 4.0, "sort_order": 2},
-    {"id": "esfihas", "name": "Esfihas", "addon_price": 2.0, "sort_order": 3},
-    {"id": "bebidas", "name": "Bebidas", "addon_price": 0.0, "sort_order": 4},
-    {"id": "doces", "name": "Doces", "addon_price": 0.0, "sort_order": 5},
+    {"id": "pasteis-gigantes", "name": "Pastéis Gigantes", "addon_price": 2.0, "sort_order": 1},
+    {"id": "pasteis", "name": "Pastéis", "addon_price": 2.0, "sort_order": 2},
+    {"id": "pizzas", "name": "Pizzas", "addon_price": 4.0, "sort_order": 3},
+    {"id": "esfihas", "name": "Esfihas", "addon_price": 2.0, "sort_order": 4},
+    {"id": "calzones", "name": "Calzones", "addon_price": 0.0, "sort_order": 5},
+    {"id": "sucos", "name": "Sucos", "addon_price": 0.0, "sort_order": 6},
+    {"id": "bebidas", "name": "Bebidas", "addon_price": 0.0, "sort_order": 7},
+    {"id": "diversos", "name": "Diversos", "addon_price": 0.0, "sort_order": 8},
 ]
 
 
@@ -36,90 +41,161 @@ def _pizza_sizes(pid: str, media: float, grande: float) -> list[dict]:
     ]
 
 
+def _pizza(pid: str, name: str, desc: str, media: float, grande: float, image: str | None, sort: int) -> dict:
+    return {
+        "id": pid, "category_id": "pizzas", "name": name, "description": desc,
+        "image": image, "sizes": _pizza_sizes(pid, media, grande), "available": True, "sort_order": sort,
+    }
+
+
+def _pastel(pid: str, name: str, desc: str, price: float, image: str | None, sort: int, gigante: bool = False) -> dict:
+    return {
+        "id": pid, "category_id": "pasteis-gigantes" if gigante else "pasteis", "name": name,
+        "description": desc, "image": image, "sizes": _single(pid, price), "available": True, "sort_order": sort,
+    }
+
+
+def _esfiha(pid: str, name: str, desc: str, price: float, image: str | None, sort: int) -> dict:
+    return {
+        "id": pid, "category_id": "esfihas", "name": name, "description": desc,
+        "image": image, "sizes": _single(pid, price), "available": True, "sort_order": sort,
+    }
+
+
+def _calzone(pid: str, name: str, desc: str, price: float, sort: int) -> dict:
+    return {
+        "id": pid, "category_id": "calzones", "name": name, "description": desc,
+        "image": IMG_ESFIHA_COMBO, "sizes": _single(pid, price), "available": True, "sort_order": sort,
+    }
+
+
+def _bebida(pid: str, name: str, desc: str, price: float, sort: int) -> dict:
+    return {
+        "id": pid, "category_id": "bebidas", "name": name, "description": desc,
+        "image": None, "sizes": _single(pid, price), "available": True, "sort_order": sort,
+    }
+
+
+def _suco(pid: str, name: str, price: float, sort: int) -> dict:
+    return {
+        "id": pid, "category_id": "sucos", "name": name, "description": "Natural, feito na hora.",
+        "image": None, "sizes": _single(pid, price), "available": True, "sort_order": sort,
+    }
+
+
 PRODUCTS = [
-    # Pizzas
-    {"id": "pizza-calabresa", "category_id": "pizzas", "name": "Pizza de Calabresa",
-     "description": "Molho de tomate pelati caseiro, calabresa defumada em fatias, cebola roxa e orégano.",
-     "image": IMG_PIZZA_CALABRESA, "sizes": _pizza_sizes("pizza-calabresa", 35.0, 40.0), "available": True, "sort_order": 1},
-    {"id": "pizza-mussarela", "category_id": "pizzas", "name": "Pizza de Mussarela",
-     "description": "Molho artesanal, mussarela derretida, azeitonas fatiadas e orégano na medida.",
-     "image": IMG_PIZZA_QUEIJO, "sizes": _pizza_sizes("pizza-mussarela", 32.0, 37.0), "available": True, "sort_order": 2},
-    {"id": "pizza-portuguesa", "category_id": "pizzas", "name": "Pizza Portuguesa",
-     "description": "Presunto, ovo, cebola, ervilha, azeitona e muita mussarela. A clássica de sempre.",
-     "image": IMG_PIZZA_QUEIJO, "sizes": _pizza_sizes("pizza-portuguesa", 39.0, 45.0), "available": True, "sort_order": 3},
-    {"id": "pizza-frango-catupiry", "category_id": "pizzas", "name": "Pizza de Frango com Catupiry",
-     "description": "Frango desfiado temperado no alho e óleo com catupiry cremoso por cima.",
-     "image": IMG_PIZZA_CALABRESA, "sizes": _pizza_sizes("pizza-frango-catupiry", 38.0, 44.0), "available": True, "sort_order": 4},
+    # Pastéis Gigantes
+    _pastel("pg-completo", "Gigante Completo", "Presunto, mussarela, frango, calabresa, tomate, cebola, milho, ervilha e catupiry.", 13.0, IMG_PASTEL_COMBO, 1, gigante=True),
+    _pastel("pg-carne-de-sol", "Gigante de Carne de Sol", "Carne de sol e queijo ou catupiry.", 15.0, IMG_PASTEL, 2, gigante=True),
+    _pastel("pg-carne-moida", "Gigante de Carne Moída", "Carne moída e mussarela.", 15.0, IMG_PASTEL_COMBO, 3, gigante=True),
+    _pastel("pg-portuguesa", "Gigante Português", "Presunto, mussarela, cebola, ovo, ervilha e orégano.", 14.0, IMG_PASTEL, 4, gigante=True),
     # Pastéis
-    {"id": "pastel-carne-queijo", "category_id": "pasteis", "name": "Pastel de Carne com Queijo",
-     "description": "Massa artesanal super crocante, recheio farto de carne moída temperada e queijo derretido.",
-     "image": IMG_PASTEL, "sizes": _single("pastel-carne-queijo", 16.0), "available": True, "sort_order": 1},
-    {"id": "pastel-queijo", "category_id": "pasteis", "name": "Pastel de Queijo",
-     "description": "O clássico que nunca falha: queijo mussarela derretendo na massa crocante.",
-     "image": IMG_PASTEL_COMBO, "sizes": _single("pastel-queijo", 14.0), "available": True, "sort_order": 2},
-    {"id": "pastel-pizza", "category_id": "pasteis", "name": "Pastel de Pizza",
-     "description": "Queijo, presunto, tomate e orégano — a pizza em formato de pastel.",
-     "image": IMG_PASTEL, "sizes": _single("pastel-pizza", 16.0), "available": True, "sort_order": 3},
-    {"id": "pastel-frango-catupiry", "category_id": "pasteis", "name": "Pastel de Frango com Catupiry",
-     "description": "Frango desfiado bem temperado com catupiry cremoso.",
-     "image": IMG_PASTEL_COMBO, "sizes": _single("pastel-frango-catupiry", 17.0), "available": True, "sort_order": 4},
-    {"id": "pastel-camarao", "category_id": "pasteis", "name": "Pastel de Camarão",
-     "description": "Camarão salteado no alho e óleo com requeijão cremoso.",
-     "image": IMG_PASTEL, "sizes": _single("pastel-camarao", 19.0), "available": True, "sort_order": 5},
+    _pastel("pastel-moda", "Pastel Moda da Casa", "Frango, presunto, mussarela, tomate, cebola, catupiry, calabresa, orégano e maionese.", 10.0, IMG_PASTEL_COMBO, 1),
+    _pastel("pastel-carne-de-sol", "Pastel de Carne de Sol", "Carne de sol e mussarela.", 10.0, IMG_PASTEL, 2),
+    _pastel("pastel-frango", "Pastel de Frango", "Frango com mussarela ou catupiry.", 8.0, IMG_PASTEL_COMBO, 3),
+    _pastel("pastel-misto", "Pastel Misto", "Mussarela e presunto.", 7.0, IMG_PASTEL, 4),
+    _pastel("pastel-pizza", "Pastel de Pizza", "Presunto, mussarela, milho verde, ervilha, ketchup e orégano.", 9.0, IMG_PASTEL_COMBO, 5),
+    _pastel("pastel-portuguesa", "Pastel Português", "Presunto, ovo, cebola, milho verde, ervilha e mussarela.", 9.0, IMG_PASTEL, 6),
+    _pastel("pastel-chocolate", "Pastel de Chocolate", "Chocolate ou chocolate com mussarela.", 8.0, IMG_PASTEL, 7),
+    _pastel("pastel-romeu-julieta", "Pastel Romeu e Julieta", "Mussarela e goiabada.", 8.0, IMG_PASTEL_COMBO, 8),
+    _pastel("pastel-carne-moida", "Pastel de Carne Moída", "Carne e mussarela.", 10.0, IMG_PASTEL, 9),
+    _pastel("pastel-queijo", "Pastel de Queijo", "Mussarela.", 8.0, IMG_PASTEL_COMBO, 10),
+    _pastel("pastel-calabresa", "Pastel de Calabresa", "Calabresa com mussarela.", 8.0, IMG_PASTEL, 11),
+    # Pizzas
+    _pizza("pizza-portuguesa", "Pizza Portuguesa", "Presunto, mussarela, cebola, ovo, ervilha, molho de pizza e orégano.", 35.0, 45.0, IMG_PIZZA_CALABRESA, 1),
+    _pizza("pizza-mussarela", "Pizza de Mussarela", "Mussarela, azeitona e molho de pizza.", 34.0, 39.0, IMG_PIZZA_QUEIJO, 2),
+    _pizza("pizza-mista", "Pizza Mista", "Presunto, mussarela, cebola, ovo, ervilha, molho de pizza e orégano.", 32.0, 40.0, IMG_PIZZA_CALABRESA, 3),
+    _pizza("pizza-frango", "Pizza de Frango", "Frango, mussarela, azeitona, molho de pizza e orégano.", 35.0, 40.0, IMG_PIZZA_QUEIJO, 4),
+    _pizza("pizza-carne-moida", "Pizza de Carne Moída", "Carne moída, mussarela, molho de pizza e orégano.", 39.0, 45.0, IMG_PIZZA_CALABRESA, 5),
+    _pizza("pizza-carne-de-sol", "Pizza de Carne de Sol", "Carne de sol, mussarela, molho de pizza e orégano.", 39.0, 45.0, IMG_PIZZA_QUEIJO, 6),
+    _pizza("pizza-calabresa", "Pizza de Calabresa", "Calabresa, mussarela, molho de pizza e orégano.", 35.0, 40.0, IMG_PIZZA_CALABRESA, 7),
+    _pizza("pizza-moda-da-casa", "Pizza Moda da Casa", "Frango, calabresa, presunto, mussarela, ovo, legumes, verduras, catupiry e orégano.", 35.0, 45.0, IMG_PIZZA_QUEIJO, 8),
+    _pizza("pizza-3-queijos", "Pizza de 3 Queijos", "Mussarela, catupiry, cheddar e molho de pizza.", 35.0, 40.0, IMG_PIZZA_CALABRESA, 9),
+    _pizza("pizza-2-queijos", "Pizza de 2 Queijos", "Mussarela, catupiry e molho de pizza.", 34.0, 40.0, IMG_PIZZA_QUEIJO, 10),
+    _pizza("pizza-chocolate", "Pizza de Chocolate", "Chocolate ou chocolate com queijo.", 37.0, 45.0, IMG_PIZZA_QUEIJO, 11),
+    _pizza("pizza-romeu-julieta", "Pizza Romeu e Julieta", "Mussarela e goiabada.", 37.0, 45.0, IMG_PIZZA_CALABRESA, 12),
     # Esfihas
-    {"id": "esfiha-carne", "category_id": "esfihas", "name": "Esfiha Aberta de Carne",
-     "description": "Massa fofinha e dourada, carne temperada com tomate, cebola e limão espremido na hora.",
-     "image": IMG_ESFIHA, "sizes": _single("esfiha-carne", 6.5), "available": True, "sort_order": 1},
-    {"id": "esfiha-frango", "category_id": "esfihas", "name": "Esfiha Aberta de Frango",
-     "description": "Frango desfiado com catupiry, cebola dourada e azeite.",
-     "image": IMG_ESFIHA_COMBO, "sizes": _single("esfiha-frango", 6.5), "available": True, "sort_order": 2},
-    {"id": "esfiha-queijo", "category_id": "esfihas", "name": "Esfiha Aberta de Queijo",
-     "description": "Mussarela gratinada com orégano por cima.",
-     "image": IMG_ESFIHA, "sizes": _single("esfiha-queijo", 7.0), "available": True, "sort_order": 3},
-    {"id": "esfiha-carne-queijo", "category_id": "esfihas", "name": "Esfiha Aberta de Carne com Queijo",
-     "description": "A carne tradicional com uma camada generosa de queijo gratinado.",
-     "image": IMG_ESFIHA_COMBO, "sizes": _single("esfiha-carne-queijo", 7.5), "available": True, "sort_order": 4},
+    _esfiha("esfiha-pizza", "Esfiha de Pizza", "Presunto, ketchup, orégano, milho e mussarela.", 9.0, IMG_ESFIHA, 1),
+    _esfiha("esfiha-queijo", "Esfiha de Queijo", "Mussarela.", 8.0, IMG_ESFIHA_COMBO, 2),
+    _esfiha("esfiha-2-queijos", "Esfiha de 2 Queijos", "Mussarela e catupiry.", 9.0, IMG_ESFIHA, 3),
+    _esfiha("esfiha-3-queijos", "Esfiha de 3 Queijos", "Mussarela, catupiry e cheddar.", 9.0, IMG_ESFIHA_COMBO, 4),
+    _esfiha("esfiha-carne-moida", "Esfiha de Carne Moída", "Carne moída e queijo.", 9.0, IMG_ESFIHA, 5),
+    _esfiha("esfiha-atum", "Esfiha de Atum", "Atum, cebola e mussarela.", 10.0, IMG_ESFIHA_COMBO, 6),
+    _esfiha("esfiha-baiana", "Esfiha Baiana", "Calabresa e cebola.", 8.0, IMG_ESFIHA, 7),
+    _esfiha("esfiha-calabresa", "Esfiha de Calabresa", "Calabresa com mussarela ou catupiry.", 8.0, IMG_ESFIHA_COMBO, 8),
+    _esfiha("esfiha-carne-de-sol", "Esfiha de Carne de Sol", "Carne de sol e mussarela.", 10.0, IMG_ESFIHA, 9),
+    _esfiha("esfiha-romeu-julieta", "Esfiha Romeu e Julieta", "Mussarela e goiabada.", 9.0, IMG_ESFIHA_COMBO, 10),
+    _esfiha("esfiha-chocolate", "Esfiha de Chocolate", "Chocolate ou chocolate com mussarela.", 9.0, IMG_ESFIHA, 11),
+    _esfiha("esfiha-frango", "Esfiha de Frango", "Frango com mussarela ou catupiry.", 8.0, IMG_ESFIHA_COMBO, 12),
+    _esfiha("esfiha-mista", "Esfiha Mista", "Mussarela e presunto.", 8.0, IMG_ESFIHA, 13),
+    _esfiha("esfiha-portuguesa", "Esfiha Portuguesa", "Presunto, ovo, cebola, ervilha, milho verde e mussarela.", 9.0, IMG_ESFIHA_COMBO, 14),
+    # Calzones
+    _calzone("calzone-moda", "Calzone Moda da Casa", "Frango, presunto, mussarela, tomate, cebola, catupiry, calabresa, orégano e maionese.", 15.0, 1),
+    _calzone("calzone-carne-de-sol", "Calzone de Carne de Sol", "Carne de sol e mussarela.", 15.0, 2),
+    _calzone("calzone-carne-moida", "Calzone de Carne Moída", "Carne moída e mussarela.", 15.0, 3),
+    _calzone("calzone-calabresa", "Calzone de Calabresa", "Calabresa com mussarela ou catupiry.", 12.0, 4),
+    _calzone("calzone-frango", "Calzone de Frango", "Frango com mussarela ou catupiry.", 12.0, 5),
+    _calzone("calzone-mussarela", "Calzone de Mussarela", "Mussarela.", 12.0, 6),
+    _calzone("calzone-portuguesa", "Calzone Português", "Presunto, ovo, cebola, ervilha, milho verde e mussarela.", 12.0, 7),
+    _calzone("calzone-pizza", "Calzone de Pizza", "Presunto, ketchup, orégano, milho e mussarela.", 12.0, 8),
+    _calzone("calzone-2-queijos", "Calzone de 2 Queijos", "Mussarela e catupiry.", 12.0, 9),
+    _calzone("calzone-3-queijos", "Calzone de 3 Queijos", "Mussarela, catupiry e cheddar.", 12.0, 10),
+    _calzone("calzone-chocolate", "Calzone de Chocolate", "Chocolate ou chocolate com mussarela.", 12.0, 11),
+    _calzone("calzone-romeu-julieta", "Calzone Romeu e Julieta", "Goiabada e mussarela.", 12.0, 12),
+    # Sucos
+    _suco("suco-goiaba", "Suco de Goiaba", 6.0, 1),
+    _suco("suco-graviola", "Suco de Graviola", 6.0, 2),
+    _suco("suco-abacaxi", "Suco de Abacaxi", 6.0, 3),
+    _suco("suco-caju", "Suco de Caju", 6.0, 4),
+    _suco("suco-acerola", "Suco de Acerola", 6.0, 5),
+    _suco("suco-caja", "Suco de Cajá", 6.0, 6),
+    _suco("suco-maracuja", "Suco de Maracujá", 8.0, 7),
+    _suco("suco-manga", "Suco de Manga", 6.0, 8),
     # Bebidas
-    {"id": "coca-lata", "category_id": "bebidas", "name": "Coca-Cola Lata 350ml",
-     "description": "Geladinha.", "image": None, "sizes": _single("coca-lata", 6.0), "available": True, "sort_order": 1},
-    {"id": "guarana-lata", "category_id": "bebidas", "name": "Guaraná Lata 350ml",
-     "description": "Geladinha.", "image": None, "sizes": _single("guarana-lata", 5.5), "available": True, "sort_order": 2},
-    {"id": "suco-laranja", "category_id": "bebidas", "name": "Suco de Laranja 500ml",
-     "description": "Natural, feito na hora, sem açúcar.", "image": None,
-     "sizes": _single("suco-laranja", 9.0), "available": True, "sort_order": 3},
-    {"id": "agua-500ml", "category_id": "bebidas", "name": "Água Mineral 500ml",
-     "description": "Com ou sem gás.", "image": None, "sizes": _single("agua-500ml", 4.0), "available": True, "sort_order": 4},
-    # Doces
-    {"id": "pastel-banana", "category_id": "doces", "name": "Pastel de Banana com Canela",
-     "description": "Banana caramelizada com canela e açúcar na massa crocante.",
-     "image": IMG_PASTEL_COMBO, "sizes": _single("pastel-banana", 13.0), "available": True, "sort_order": 1},
-    {"id": "pastel-chocolate", "category_id": "doces", "name": "Pastel de Chocolate com Morango",
-     "description": "Chocolate derretido com morango fresco.", "image": IMG_PASTEL,
-     "sizes": _single("pastel-chocolate", 15.0), "available": True, "sort_order": 2},
+    _bebida("h2o", "H2O!", "Gelada.", 7.0, 1),
+    _bebida("agua-500ml", "Água 500ml", "Gelada.", 3.0, 2),
+    _bebida("agua-com-gas", "Água com Gás 500ml", "Gelada.", 4.5, 3),
+    _bebida("refri-lata", "Refrigerante Lata", "Coca, Guaraná ou Pepsi — gelada.", 6.0, 4),
+    _bebida("coca-2l", "Coca-Cola 2L", "Garrafa 2 litros.", 15.0, 5),
+    _bebida("cajuina-2l", "Cajuína 2L", "Garrafa 2 litros.", 15.0, 6),
+    _bebida("coca-retornavel", "Coca-Cola Retornável", "Garrafa 600ml.", 10.0, 7),
+    _bebida("guarana-2l", "Guaraná", "Gelado.", 10.0, 8),
+    _bebida("pepsi-2l", "Pepsi", "Gelada.", 10.0, 9),
+    # Diversos
+    {
+        "id": "batata-frita", "category_id": "diversos", "name": "Batata Frita",
+        "description": "Porção crocante para compartilhar.", "image": None,
+        "sizes": _single("batata-frita", 15.0), "available": True, "sort_order": 1,
+    },
 ]
 
 ADDONS = [
-    # Pizzas — R$ 4,00 cada (regra da categoria)
-    {"id": "borda-catupiry", "category_id": "pizzas", "name": "Borda Recheada de Catupiry", "available": True},
-    {"id": "borda-cheddar", "category_id": "pizzas", "name": "Borda Recheada de Cheddar", "available": True},
-    {"id": "mussarela-extra", "category_id": "pizzas", "name": "Mussarela Extra", "available": True},
-    {"id": "bacon-cubos", "category_id": "pizzas", "name": "Bacon em Cubos", "available": True},
-    # Pastéis — R$ 2,00 cada
-    {"id": "catupiry", "category_id": "pasteis", "name": "Catupiry", "available": True},
-    {"id": "bacon", "category_id": "pasteis", "name": "Bacon Crocante", "available": True},
-    {"id": "ovo", "category_id": "pasteis", "name": "Ovo", "available": True},
-    {"id": "queijo-extra", "category_id": "pasteis", "name": "Queijo Extra", "available": True},
-    {"id": "azeitona", "category_id": "pasteis", "name": "Azeitona Extra", "available": True},
-    # Esfihas — R$ 2,00 cada
-    {"id": "queijo-gratinado", "category_id": "esfihas", "name": "Queijo Gratinado", "available": True},
-    {"id": "catupiry-esfiha", "category_id": "esfihas", "name": "Catupiry", "available": True},
+    {"id": "pizzas-catupiry", "category_id": "pizzas", "name": "Catupiry", "available": True},
+    {"id": "pizzas-cheddar", "category_id": "pizzas", "name": "Cheddar", "available": True},
+    {"id": "pizzas-mussarela-extra", "category_id": "pizzas", "name": "Mussarela Extra", "available": True},
+    {"id": "pizzas-bacon", "category_id": "pizzas", "name": "Bacon em Cubos", "available": True},
+    {"id": "pasteis-catupiry", "category_id": "pasteis", "name": "Catupiry", "available": True},
+    {"id": "pasteis-mussarela-extra", "category_id": "pasteis", "name": "Mussarela Extra", "available": True},
+    {"id": "pasteis-ovo", "category_id": "pasteis", "name": "Ovo", "available": True},
+    {"id": "pasteis-bacon", "category_id": "pasteis", "name": "Bacon Crocante", "available": True},
+    {"id": "gigantes-catupiry", "category_id": "pasteis-gigantes", "name": "Catupiry", "available": True},
+    {"id": "gigantes-mussarela-extra", "category_id": "pasteis-gigantes", "name": "Mussarela Extra", "available": True},
+    {"id": "gigantes-bacon", "category_id": "pasteis-gigantes", "name": "Bacon Crocante", "available": True},
+    {"id": "esfihas-catupiry", "category_id": "esfihas", "name": "Catupiry", "available": True},
+    {"id": "esfihas-mussarela-extra", "category_id": "esfihas", "name": "Mussarela Extra", "available": True},
 ]
 
-SETTINGS = {
-    "id": "store",
-    "open": True,
-    "whatsapp": os.environ.get("STORE_WHATSAPP", "5511999999999"),
-}
+# Cardápio de exemplo anterior — removido na sincronização.
+LEGACY_CATEGORIES = ["doces"]
+LEGACY_PRODUCTS = [
+    "pizza-frango-catupiry", "pastel-carne-queijo", "pastel-frango-catupiry", "pastel-camarao",
+    "esfiha-carne", "esfiha-frango", "esfiha-queijo", "esfiha-carne-queijo",
+    "coca-lata", "guarana-lata", "suco-laranja", "pastel-banana", "pastel-chocolate",
+]
+LEGACY_ADDONS = [
+    "borda-catupiry", "borda-cheddar", "mussarela-extra", "bacon-cubos", "catupiry", "bacon",
+    "ovo", "queijo-extra", "azeitona", "queijo-gratinado", "catupiry-esfiha",
+]
 
 
 async def main() -> None:
@@ -129,12 +205,20 @@ async def main() -> None:
         await db.products.update_one({"id": p["id"]}, {"$set": p}, upsert=True)
     for a in ADDONS:
         await db.addons.update_one({"id": a["id"]}, {"$set": a}, upsert=True)
-    await db.settings.update_one({"id": "store"}, {"$setOnInsert": SETTINGS}, upsert=True)
-    await ensure_indexes()
-    counts = await db.command(
-        {"aggregate": "products", "pipeline": [{"$count": "n"}], "cursor": {}}
+    for cid in LEGACY_CATEGORIES:
+        await db.categories.delete_one({"id": cid})
+    for pid in LEGACY_PRODUCTS:
+        await db.products.delete_one({"id": pid})
+    for aid in LEGACY_ADDONS:
+        await db.addons.delete_one({"id": aid})
+    await db.settings.update_one(
+        {"id": "store"},
+        {"$set": {"whatsapp": os.environ.get("STORE_WHATSAPP", "558893374812")}, "$setOnInsert": {"open": True}},
+        upsert=True,
     )
-    print(f"Seed ok — {counts.get('firstBatch', [{}])[0].get('n', 0)} produtos no cardápio.")
+    await ensure_indexes()
+    print(f"Seed ok — {await db.products.count_documents({})} produtos, "
+          f"{await db.categories.count_documents({})} categorias, {await db.addons.count_documents({})} adicionais.")
 
 
 if __name__ == "__main__":

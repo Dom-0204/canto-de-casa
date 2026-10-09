@@ -4,6 +4,7 @@ import { Banknote, Bike, CreditCard, QrCode, ShoppingBag, Store, TriangleAlert }
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { BottomNavigation } from "@/components/BottomNavigation";
+import { CouponBox } from "@/components/CouponBox";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -83,6 +84,7 @@ export default function Checkout() {
         // ignore
       }
       cart.clear();
+      cart.clearCoupon();
       toast.success(`Pedido #${order.code} enviado para a cozinha!`);
       navigate(`/pedido/${order.id}`, { replace: true });
     },
@@ -120,6 +122,7 @@ export default function Checkout() {
       payment_method: payment,
       change_for: payment === "dinheiro" ? parsedChange : null,
       notes: notes.trim(),
+      coupon_code: cart.coupon?.code ?? null,
       items: cart.items.map((i) => ({
         product_id: i.productId,
         size_id: i.sizeId,
@@ -317,10 +320,19 @@ export default function Checkout() {
                     </li>
                   ))}
                 </ul>
+                {cart.discount > 0 && cart.coupon && (
+                  <div className="mt-2 flex items-center justify-between text-sm">
+                    <span className="text-green-700">Desconto (cupom {cart.coupon.code})</span>
+                    <span className="font-bold text-green-700" data-testid="checkout-discount">−{brl(cart.discount)}</span>
+                  </div>
+                )}
+                <div className="mt-3">
+                  <CouponBox subtotal={cart.subtotal} />
+                </div>
                 <div className="mt-3 flex items-center justify-between border-t border-[#F3E8DF] pt-3">
                   <span className="font-heading text-base font-extrabold">Total {fulfillment === "entrega" ? "(entrega grátis)" : "(retirada)"}</span>
                   <span data-testid="checkout-total" className="font-heading text-xl font-extrabold text-[#D9381E]">
-                    {brl(cart.subtotal)}
+                    {brl(cart.subtotal - cart.discount)}
                   </span>
                 </div>
                 <Textarea

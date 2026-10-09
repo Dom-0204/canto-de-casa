@@ -101,6 +101,21 @@ export function AdminOrderCard({ order, busy, onStatus }: AdminOrderCardProps) {
         ))}
       </ul>
 
+      {order.notes && (
+        <p
+          className="mt-2 inline-block rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[13px] font-medium text-amber-900"
+          data-testid="admin-order-notes"
+        >
+          Obs geral: {order.notes}
+        </p>
+      )}
+
+      {order.coupon_code && order.discount > 0 && (
+        <p className="mt-1 text-xs font-bold text-green-700" data-testid="admin-order-coupon">
+          Cupom {order.coupon_code}: −{brl(order.discount)}
+        </p>
+      )}
+
       <div className="mt-3 flex items-center justify-between gap-2 text-sm">
         <span className="flex items-center gap-1.5 text-[#7C5D4F]">
           <PaymentIcon method={order.payment_method} />

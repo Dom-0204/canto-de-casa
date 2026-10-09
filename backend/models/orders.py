@@ -40,6 +40,7 @@ class OrderCreate(BaseModel):
     payment_method: PaymentMethod
     change_for: float | None = Field(default=None, ge=0)
     notes: str = Field(default="", max_length=300)
+    coupon_code: str | None = Field(default=None, max_length=24)
     items: list[OrderItemIn] = Field(min_length=1, max_length=30)
 
     @model_validator(mode="after")
@@ -74,6 +75,8 @@ class Order(BaseModel):
     items: list[OrderItem] = Field(default_factory=list)
     subtotal: float
     delivery_fee: float = 0.0
+    discount: float = 0.0
+    coupon_code: str | None = None
     total: float
     pix_payload: str | None = None
     created_at: datetime

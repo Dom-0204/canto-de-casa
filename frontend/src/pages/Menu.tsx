@@ -69,6 +69,12 @@ export default function Menu() {
 
         {menu.data && !menu.data.store_open && <div className="mt-3"><ClosedBanner /></div>}
 
+        {!menu.isError && (
+          <div className="mt-1">
+            <CategoryChips categories={categories} active={activeCategory} onChange={setActiveCategory} />
+          </div>
+        )}
+
         {menu.isLoading && (
           <div className="mt-4 space-y-3" data-testid="menu-loading-skeleton">
             {[1, 2, 3, 4].map((i) => (

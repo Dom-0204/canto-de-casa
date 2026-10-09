@@ -4,6 +4,9 @@ import { Flame, LogOut, RefreshCcw, Volume2, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 import { AdminMenuManager } from "@/components/admin/AdminMenuManager";
 import { AdminOrderCard } from "@/components/admin/AdminOrderCard";
+import { CustomersTab } from "@/components/admin/CustomersTab";
+import { DashboardTab } from "@/components/admin/DashboardTab";
+import { KitchenBoard } from "@/components/admin/KitchenBoard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,11 +18,16 @@ import { beep } from "@/lib/sound";
 import { beginSession, endSession } from "@/lib/session";
 import type { MenuResponse, Order, OrderStatus, StoreSettings } from "@/lib/types";
 
-function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
+function AdminLogin() {
   const [password, setPassword] = useState("");
   const login = useMutation({
     mutationFn: () => apiPost<{ authenticated: boolean }>("/auth/login", { password }),
-    onSuccess,
+    onSuccess: () => {
+      beginSession();
+      // beginSession limpa o cache do react-query; o estado local "loggedIn"
+      // assume a partir daqui (o cookie httpOnly decide no hard reload).
+      window.location.reload();
+    },
     onError: (err) => toast.error(errorDetail(err, "Senha incorreta")),
   });
 
@@ -67,13 +75,6 @@ function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
   );
 }
 
-const COLUMNS: { key: string; title: string; testid: string; match: (s: OrderStatus) => boolean }[] = [
-  { key: "pendente", title: "Aguardando", testid: "admin-orders-column-pendente", match: (s) => s === "pendente" },
-  { key: "em_preparo", title: "Na cozinha", testid: "admin-orders-column-em_preparo", match: (s) => s === "em_preparo" },
-  { key: "saiu_para_entrega", title: "Em rota / Pronto", testid: "admin-orders-column-saiu_para_entrega", match: (s) => s === "saiu_para_entrega" },
-  { key: "finalizados", title: "Finalizados", testid: "admin-orders-column-finalizados", match: (s) => s === "entregue" || s === "cancelado" },
-];
-
 function AdminDashboard() {
   const qc = useQueryClient();
   const [soundOn, setSoundOn] = useState(() => localStorage.getItem("canto-admin-sound") !== "off");
@@ -106,7 +107,7 @@ function AdminDashboard() {
       seenRef.current = new Set(list.map((o) => o.id));
       if (soundOn) beep(3);
       toast(`Novo pedido #${fresh.map((o) => o.code).join(", #")}`, {
-        description: "Abra a aba Pedidos para aceitar",
+        description: "Abra a aba Cozinha para aceitar",
       });
     }
   }, [orders.data, soundOn]);
@@ -127,6 +128,7 @@ function AdminDashboard() {
       apiPatch<Order>(`/admin/orders/${orderId}/status`, { status }),
     onSuccess: (order) => {
       void qc.invalidateQueries({ queryKey: ["admin-orders"] });
+      void qc.invalidateQueries({ queryKey: ["admin-dashboard"] });
       void qc.invalidateQueries({ queryKey: ["order", order.id] });
       void qc.invalidateQueries({ queryKey: ["my-orders"] });
       toast.success(`Pedido #${order.code} atualizado`);
@@ -145,6 +147,7 @@ function AdminDashboard() {
   });
 
   const openOrders = (orders.data ?? []).filter((o) => !["entregue", "cancelado"].includes(o.status));
+  const onStatus = (orderId: string, status: OrderStatus) => statusMutation.mutate({ orderId, status });
 
   return (
     <div className="min-h-svh bg-[#FFFDF9] text-[#2A1810]">
@@ -213,16 +216,34 @@ function AdminDashboard() {
           </CardContent>
         </Card>
 
-        <Tabs defaultValue="pedidos" className="mt-4">
-          <TabsList className="w-full sm:w-auto" data-testid="admin-tabs">
+        <Tabs defaultValue="visao-geral" className="mt-4">
+          <TabsList className="h-auto flex-wrap" data-testid="admin-tabs">
+            <TabsTrigger value="visao-geral" data-testid="admin-tab-dashboard">Visão geral</TabsTrigger>
+            <TabsTrigger value="cozinha" data-testid="admin-tab-cozinha">Cozinha</TabsTrigger>
             <TabsTrigger value="pedidos" data-testid="admin-tab-pedidos">Pedidos</TabsTrigger>
             <TabsTrigger value="cardapio" data-testid="admin-tab-cardapio">Cardápio</TabsTrigger>
             <TabsTrigger value="loja" data-testid="admin-tab-loja">Loja</TabsTrigger>
+            <TabsTrigger value="clientes" data-testid="admin-tab-clientes">Clientes</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="visao-geral" className="mt-4">
+            <DashboardTab />
+          </TabsContent>
+
+          <TabsContent value="cozinha" className="mt-4">
+            <KitchenBoard
+              orders={orders.data}
+              isLoading={orders.isPending}
+              isError={orders.isError}
+              onRetry={() => void orders.refetch()}
+              busy={statusMutation.isPending}
+              onStatus={onStatus}
+            />
+          </TabsContent>
 
           <TabsContent value="pedidos" className="mt-4">
             {orders.isPending ? (
-              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4" data-testid="admin-orders-loading">
+              <div className="grid gap-3 md:grid-cols-2" data-testid="admin-orders-loading">
                 {[1, 2, 3, 4].map((i) => (
                   <div key={i} className="h-48 animate-pulse rounded-2xl bg-muted" />
                 ))}
@@ -239,34 +260,18 @@ function AdminDashboard() {
                   <RefreshCcw className="h-4 w-4" /> Recarregar
                 </Button>
               </div>
+            ) : (orders.data ?? []).length === 0 ? (
+              <p
+                className="rounded-2xl border border-dashed border-[#E8DDD5] p-6 text-center text-sm text-[#7C5D4F]"
+                data-testid="admin-orders-empty"
+              >
+                Nenhum pedido ainda — quando chegar, ele aparece aqui e na Cozinha.
+              </p>
             ) : (
-              <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
-                {COLUMNS.map((col) => {
-                  const colOrders = (orders.data ?? []).filter((o) => col.match(o.status));
-                  return (
-                    <section key={col.key} data-testid={col.testid} className="space-y-3">
-                      <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#7C5D4F]">
-                        {col.title}
-                        <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[11px] text-amber-900">
-                          {colOrders.length}
-                        </span>
-                      </h3>
-                      {colOrders.map((order) => (
-                        <AdminOrderCard
-                          key={order.id}
-                          order={order}
-                          busy={statusMutation.isPending}
-                          onStatus={(orderId, status) => statusMutation.mutate({ orderId, status })}
-                        />
-                      ))}
-                      {colOrders.length === 0 && (
-                        <p className="rounded-2xl border border-dashed border-[#E8DDD5] p-4 text-center text-xs text-[#7C5D4F]">
-                          Nada por aqui
-                        </p>
-                      )}
-                    </section>
-                  );
-                })}
+              <div className="grid items-start gap-3 md:grid-cols-2" data-testid="admin-orders-list">
+                {(orders.data ?? []).map((order) => (
+                  <AdminOrderCard key={order.id} order={order} busy={statusMutation.isPending} onStatus={onStatus} />
+                ))}
               </div>
             )}
           </TabsContent>
@@ -276,7 +281,15 @@ function AdminDashboard() {
           </TabsContent>
 
           <TabsContent value="loja" className="mt-4">
-            <StoreTab settings={settings.data} onSave={(body) => settingsMutation.mutate(body)} saving={settingsMutation.isPending} />
+            <StoreTab
+              settings={settings.data}
+              onSave={(body) => settingsMutation.mutate(body)}
+              saving={settingsMutation.isPending}
+            />
+          </TabsContent>
+
+          <TabsContent value="clientes" className="mt-4">
+            <CustomersTab />
           </TabsContent>
         </Tabs>
       </div>
@@ -341,7 +354,7 @@ function StoreTab({
               setWhatsapp(e.target.value);
               setDirty(true);
             }}
-            placeholder="5511999999999"
+            placeholder="5588999999999"
             inputMode="numeric"
             className="h-12 border-[#E8DDD5]"
           />
@@ -361,24 +374,19 @@ function StoreTab({
 }
 
 export default function Admin() {
-  // Local flag fixes the login handoff: beginSession() clears the query cache,
-  // which orphans the mounted ["auth"] observer — so we flip state instead of
-  // relying on it refetching. On hard reload the cookie decides via /auth/me.
-  const [loggedIn, setLoggedIn] = useState(false);
   const me = useQuery({
     queryKey: ["auth"],
     queryFn: () => apiGet<{ authenticated: boolean }>("/auth/me"),
     retry: false,
   });
 
-  if (me.isPending && !loggedIn) {
+  if (me.isPending) {
     return (
       <div className="flex min-h-svh items-center justify-center bg-[#FFFDF9]" data-testid="admin-loading">
         <Flame className="h-8 w-8 animate-pulse text-[#D9381E]" />
       </div>
     );
   }
-  const authed = loggedIn || Boolean(me.data?.authenticated);
-  if (!authed) return <AdminLogin onSuccess={() => { beginSession(); setLoggedIn(true); }} />;
+  if (me.isError || !me.data?.authenticated) return <AdminLogin />;
   return <AdminDashboard />;
 }
