@@ -46,6 +46,22 @@ async def validate_coupon(body: CouponValidation):
     }
 
 
+@public_router.get("/coupons/active")
+async def list_active_coupons():
+    """Cupons ativos para o selo público na home (sem dados internos)."""
+    docs = await db.coupons.find({"active": True}).sort("created_at", -1).to_list(20)
+    return [
+        {
+            "code": d["code"],
+            "type": d["type"],
+            "value": d["value"],
+            "min_order": d.get("min_order", 0),
+            "description": d.get("description", ""),
+        }
+        for d in docs
+    ]
+
+
 @admin_router.get("/admin/coupons", response_model=list[Coupon])
 async def list_coupons():
     docs = await db.coupons.find().sort("created_at", -1).to_list(100)

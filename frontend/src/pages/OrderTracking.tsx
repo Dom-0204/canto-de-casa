@@ -229,6 +229,63 @@ export default function OrderTracking() {
               </CardContent>
             </Card>
 
+            {order.data.fiscal_summary && order.data.status !== "cancelado" && (
+              <Card className="border-[#E8DDD5]" data-testid="nfce-fiscal-card">
+                <CardHeader className="pb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CardTitle className="font-heading text-base font-extrabold">
+                      Cupom Fiscal (NFC-e Modelo 65)
+                    </CardTitle>
+                    <Badge
+                      variant="outline"
+                      className={
+                        order.data.fiscal_summary.status === "autorizada"
+                          ? "border-green-300 bg-green-100 text-green-900"
+                          : "border-amber-300 bg-amber-100 text-amber-900"
+                      }
+                    >
+                      {order.data.fiscal_summary.status === "autorizada"
+                        ? "Autorizada SEFAZ"
+                        : "Contingência Offline (tpEmis 9)"}
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
+                  <img
+                    src={`/api/orders/${order.data.id}/nfce-qr.svg`}
+                    alt="QR Code NFC-e"
+                    width={128}
+                    height={128}
+                    className="h-32 w-32 shrink-0 rounded-xl border border-[#E8DDD5] bg-white p-1.5"
+                  />
+                  <div className="w-full space-y-1.5 text-xs text-[#7C5D4F]">
+                    <p className="font-semibold text-[#2A1810]">
+                      NFC-e nº {order.data.fiscal_summary.numero} · Série {order.data.fiscal_summary.serie}
+                    </p>
+                    {order.data.fiscal_summary.chave_acesso && (
+                      <p className="break-all font-mono text-[11px]">
+                        Chave: {order.data.fiscal_summary.chave_acesso}
+                      </p>
+                    )}
+                    <div className="rounded-lg bg-[#FFF8EE] p-2 text-[11px]">
+                      <p>
+                        Produção Própria (CFOP 5101):{" "}
+                        <strong className="text-[#2A1810]">
+                          {brl(order.data.fiscal_summary.total_producao_propria)}
+                        </strong>
+                      </p>
+                      <p>
+                        Revenda c/ ST (CFOP 5405):{" "}
+                        <strong className="text-[#2A1810]">
+                          {brl(order.data.fiscal_summary.total_revenda_st)}
+                        </strong>
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             <div className="flex gap-2">
               <Link
                 to="/"

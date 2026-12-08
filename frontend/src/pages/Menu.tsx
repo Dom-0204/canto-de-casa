@@ -6,6 +6,7 @@ import type { MenuResponse, Product } from "@/lib/types";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { CategoryChips } from "@/components/CategoryChips";
 import { ClosedBanner } from "@/components/ClosedBanner";
+import { CouponsStrip } from "@/components/CouponsStrip";
 import { FloatingCartBar } from "@/components/FloatingCartBar";
 import { Header } from "@/components/Header";
 import { ProductCard } from "@/components/ProductCard";
@@ -66,6 +67,8 @@ export default function Menu() {
           </div>
           <Flame className="pointer-events-none absolute -bottom-8 -right-5 h-36 w-36 text-white/10" />
         </section>
+
+        <CouponsStrip />
 
         {menu.data && !menu.data.store_open && <div className="mt-3"><ClosedBanner /></div>}
 

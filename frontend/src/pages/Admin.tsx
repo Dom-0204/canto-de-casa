@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { AdminMenuManager } from "@/components/admin/AdminMenuManager";
 import { AdminOrderCard } from "@/components/admin/AdminOrderCard";
 import { CustomersTab } from "@/components/admin/CustomersTab";
+import { FiscalTab } from "@/components/admin/FiscalTab";
 import { DashboardTab } from "@/components/admin/DashboardTab";
 import { KitchenBoard } from "@/components/admin/KitchenBoard";
 import { Button } from "@/components/ui/button";
@@ -224,6 +225,7 @@ function AdminDashboard() {
             <TabsTrigger value="cardapio" data-testid="admin-tab-cardapio">Cardápio</TabsTrigger>
             <TabsTrigger value="loja" data-testid="admin-tab-loja">Loja</TabsTrigger>
             <TabsTrigger value="clientes" data-testid="admin-tab-clientes">Clientes</TabsTrigger>
+            <TabsTrigger value="fiscal" data-testid="admin-tab-fiscal">Fiscal (NFC-e)</TabsTrigger>
           </TabsList>
 
           <TabsContent value="visao-geral" className="mt-4">
@@ -290,6 +292,10 @@ function AdminDashboard() {
 
           <TabsContent value="clientes" className="mt-4">
             <CustomersTab />
+          </TabsContent>
+
+          <TabsContent value="fiscal" className="mt-4">
+            <FiscalTab />
           </TabsContent>
         </Tabs>
       </div>

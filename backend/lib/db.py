@@ -39,6 +39,16 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("id", ASCENDING)], name="id", unique=True),
         IndexModel([("code", ASCENDING)], name="code", unique=True),
     ],
+    "fiscal_certificates": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("cnpj", ASCENDING)], name="cnpj"),
+    ],
+    "fiscal_documents": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("order_id", ASCENDING)], name="order_id", unique=True),
+        IndexModel([("chave_acesso", ASCENDING)], name="chave_acesso", unique=True),
+        IndexModel([("status", ASCENDING), ("created_at", DESCENDING)], name="status_created"),
+    ],
 }
 
 

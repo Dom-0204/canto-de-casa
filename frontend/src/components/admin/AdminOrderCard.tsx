@@ -44,11 +44,17 @@ interface AdminOrderCardProps {
 export function AdminOrderCard({ order, busy, onStatus }: AdminOrderCardProps) {
   const next = NEXT_STATUS[order.status];
   const elapsed = formatDistanceToNowStrict(new Date(order.created_at), { addSuffix: true, locale: ptBR });
+  const waitMinutes = (Date.now() - new Date(order.created_at).getTime()) / 60_000;
+  const overdue = waitMinutes >= 15 && (order.status === "pendente" || order.status === "em_preparo");
   const openStatus = order.status !== "entregue" && order.status !== "cancelado";
   return (
     <article
       data-testid={`admin-order-card-${order.id}`}
-      className="rounded-2xl border border-[#F3E8DF] bg-card p-4 shadow-sm"
+      className={
+        overdue
+          ? "rounded-2xl border border-red-300 bg-card p-4 shadow-sm ring-2 ring-red-100"
+          : "rounded-2xl border border-[#F3E8DF] bg-card p-4 shadow-sm"
+      }
     >
       <div className="flex items-center justify-between gap-2">
         <p className="font-heading text-base font-extrabold text-[#2A1810]">Pedido #{order.code}</p>
@@ -56,7 +62,13 @@ export function AdminOrderCard({ order, busy, onStatus }: AdminOrderCardProps) {
           {statusBadgeLabel(order)}
         </Badge>
       </div>
-      <p className="mt-0.5 text-xs text-[#7C5D4F]" data-testid="admin-order-elapsed">{elapsed}</p>
+      <p
+        className={cn("mt-0.5 flex items-center gap-1 text-xs", overdue ? "font-bold text-red-600" : "text-[#7C5D4F]")}
+        data-testid="admin-order-elapsed"
+      >
+        {elapsed}
+        {overdue && <span data-testid="admin-order-overdue">· 15+ min esperando</span>}
+      </p>
 
       <div className="mt-2 space-y-0.5 text-sm">
         <p className="font-bold text-[#2A1810]">

@@ -1,4 +1,4 @@
-"""Public order endpoints: create (server prices the cart), track by id, Pix QR image."""
+"""Public order endpoints: create (server prices the cart + emits NFC-e), track by id, Pix & NFC-e QR."""
 
 import logging
 import random
@@ -9,8 +9,18 @@ from fastapi import APIRouter, HTTPException, Response
 
 from lib.coupons import coupon_discount
 from lib.db import db
+from lib.fiscal import (
+    build_nfce_api_payload,
+    build_nfce_xml,
+    build_qr_code_url,
+    classify_category,
+    compute_segregation_totals,
+    generate_chave_acesso,
+    retention_deadline,
+)
 from lib.pix import pix_payload as build_pix_payload, pix_svg
-from models.orders import Address, Order, OrderAddon, OrderCreate, OrderItem
+from models.fiscal import FiscalCertificateA1, FiscalDocument, OrderFiscalSummary
+from models.orders import Order, OrderAddon, OrderCreate, OrderItem
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -73,15 +83,23 @@ async def create_order(body: OrderCreate):
             item_addons.append(OrderAddon(id=aid, name=a["name"], price=addon_price))
             unit += addon_price
         unit = round(unit, 2)
+
+        # Segregação de Receitas (Pulo do Gato): Produção Própria (CFOP 5101) vs Revenda ST (CFOP 5405)
+        cls = classify_category(p["category_id"])
         item = OrderItem(
             product_id=p["id"],
             product_name=p["name"],
+            category_id=p["category_id"],
             size_id=size["id"] if size else None,
             size_name=size["name"] if size else "",
             addons=item_addons,
             unit_price=unit,
             quantity=item_in.quantity,
             notes=item_in.notes.strip()[:200],
+            fiscal_type=cls.origin_type,
+            cfop=cls.cfop,
+            ncm=cls.ncm,
+            csosn=cls.csosn,
         )
         subtotal = round(subtotal + unit * item.quantity, 2)
         items.append(item)
@@ -113,8 +131,9 @@ async def create_order(body: OrderCreate):
 
     code = await _gen_code()
     now = datetime.now(timezone.utc)
+    order_id = str(uuid.uuid4())
     order = Order(
-        id=str(uuid.uuid4()),
+        id=order_id,
         code=code,
         status="pendente",
         customer_name=body.customer_name.strip(),
@@ -134,8 +153,74 @@ async def create_order(body: OrderCreate):
         created_at=now,
         updated_at=now,
     )
+
+    # Emissão da NFC-e (Modelo 65) — modo Normal (tpEmis=1) ou Contingência Offline (tpEmis=9)
+    offline_contingency = bool(settings.get("offline_contingency", False)) if settings else False
+    cert_doc = await db.fiscal_certificates.find_one({"active": True})
+    cert = FiscalCertificateA1(**cert_doc) if cert_doc else FiscalCertificateA1()
+    numero = await db.fiscal_documents.count_documents({}) + 1
+    serie = 1
+    tp_emis = 9 if offline_contingency else 1
+    chave = generate_chave_acesso(cnpj=cert.cnpj, serie=serie, numero=numero, tp_emis=tp_emis, now=now)
+    qr_url = build_qr_code_url(chave, tp_emis, total, cert.csc_id)
+    total_5101, total_5405 = compute_segregation_totals(items)
+    api_payload = build_nfce_api_payload(order, cert=cert, numero=numero, serie=serie, tp_emis=tp_emis)
+    xml_content = build_nfce_xml(
+        order, cert=cert, chave_acesso=chave, numero=numero, serie=serie, tp_emis=tp_emis, qr_code_url=qr_url
+    )
+
+    nfce_id = str(uuid.uuid4())
+    fiscal_doc = FiscalDocument(
+        id=nfce_id,
+        order_id=order_id,
+        order_code=code,
+        modelo="65",
+        serie=serie,
+        numero=numero,
+        chave_acesso=chave,
+        tp_emis=tp_emis,
+        status="contingencia_offline" if offline_contingency else "autorizada",
+        protocolo=None if offline_contingency else f"22326{numero:010d}",
+        qr_code_url=qr_url,
+        sefaz_message=(
+            "Emitida em Contingência Offline (tpEmis=9) — aguardando retorno da internet para envio à SEFAZ"
+            if offline_contingency
+            else "Autorizado o uso da NFC-e (Homologação SEFAZ-CE)"
+        ),
+        total_producao_propria=total_5101,
+        total_revenda_st=total_5405,
+        total_nota=total,
+        api_request_json=api_payload,
+        xml_content=xml_content,
+        xml_retention_until=retention_deadline(now),
+        synced_at=None if offline_contingency else now,
+        created_at=now,
+    )
+    await db.fiscal_documents.insert_one(fiscal_doc.model_dump())
+
+    order.fiscal_summary = OrderFiscalSummary(
+        nfce_id=nfce_id,
+        numero=numero,
+        serie=serie,
+        chave_acesso=chave,
+        status=fiscal_doc.status,
+        tp_emis=tp_emis,
+        total_producao_propria=total_5101,
+        total_revenda_st=total_5405,
+        qr_code_url=qr_url,
+    )
+
     await db.orders.insert_one(order.model_dump())
-    logger.info("Novo pedido #%s (%s) — %s itens, R$ %.2f", order.code, order.fulfillment, len(items), order.total)
+    logger.info(
+        "Novo pedido #%s (%s) — R$ %.2f | NFC-e #%s (%s) | 5101=R$%.2f 5405=R$%.2f",
+        order.code,
+        order.fulfillment,
+        order.total,
+        numero,
+        fiscal_doc.status,
+        total_5101,
+        total_5405,
+    )
     return order
 
 
@@ -163,3 +248,11 @@ async def get_pix_qr(order_id: str):
     if not doc or not doc.get("pix_payload"):
         raise HTTPException(status_code=404, detail="QR Code Pix não encontrado")
     return Response(content=pix_svg(doc["pix_payload"]), media_type="image/svg+xml")
+
+
+@router.get("/orders/{order_id}/nfce-qr.svg")
+async def get_nfce_qr(order_id: str):
+    doc = await db.fiscal_documents.find_one({"order_id": order_id}, {"qr_code_url": 1})
+    if not doc or not doc.get("qr_code_url"):
+        raise HTTPException(status_code=404, detail="QR Code da NFC-e não encontrado")
+    return Response(content=pix_svg(doc["qr_code_url"]), media_type="image/svg+xml")

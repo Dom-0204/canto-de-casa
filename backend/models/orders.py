@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from models.fiscal import OrderFiscalSummary
+
 OrderStatus = Literal["pendente", "em_preparo", "saiu_para_entrega", "entregue", "cancelado"]
 PaymentMethod = Literal["pix", "dinheiro", "cartao_credito", "cartao_debito"]
 Fulfillment = Literal["entrega", "retirada"]
@@ -53,12 +55,17 @@ class OrderCreate(BaseModel):
 class OrderItem(BaseModel):
     product_id: str
     product_name: str
+    category_id: str = ""
     size_id: str | None = None
     size_name: str = ""
     addons: list[OrderAddon] = Field(default_factory=list)
     unit_price: float
     quantity: int
     notes: str = ""
+    fiscal_type: Literal["producao_propria", "revenda_st"] = "producao_propria"
+    cfop: str = "5101"
+    ncm: str = "19059090"
+    csosn: str = "102"
 
 
 class Order(BaseModel):
@@ -79,6 +86,7 @@ class Order(BaseModel):
     coupon_code: str | None = None
     total: float
     pix_payload: str | None = None
+    fiscal_summary: OrderFiscalSummary | None = None
     created_at: datetime
     updated_at: datetime
 

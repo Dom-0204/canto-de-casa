@@ -213,7 +213,29 @@ async def main() -> None:
         await db.addons.delete_one({"id": aid})
     await db.settings.update_one(
         {"id": "store"},
-        {"$set": {"whatsapp": os.environ.get("STORE_WHATSAPP", "558893374812")}, "$setOnInsert": {"open": True}},
+        {"$set": {"whatsapp": os.environ.get("STORE_WHATSAPP", "558893374812")}, "$setOnInsert": {"open": True, "offline_contingency": False}},
+        upsert=True,
+    )
+    await db.fiscal_certificates.update_one(
+        {"id": "default-a1"},
+        {
+            "$setOnInsert": {
+                "id": "default-a1",
+                "cnpj": "12345678000199",
+                "razao_social": "PASTELARIA CANTO DE CASA LTDA",
+                "inscricao_estadual": "061234567",
+                "uf": "CE",
+                "regime_tributario": "Simples Nacional",
+                "ambiente": "homologacao",
+                "csc_id": "000001",
+                "csc_token_masked": "****-****-****-8F2A",
+                "serial_number": "4A91B2C3D4E5F601",
+                "subject_cn": "PASTELARIA CANTO DE CASA LTDA:12345678000199",
+                "valid_from": "2026-01-15",
+                "valid_until": "2027-01-15",
+                "active": True,
+            }
+        },
         upsert=True,
     )
     await ensure_indexes()

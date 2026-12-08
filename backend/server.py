@@ -17,7 +17,7 @@ load_dotenv(ROOT_DIR / '.env')
 
 # MongoDB connection
 from lib.db import client, db, ensure_indexes
-from routers import admin, auth, coupons, images, menu, orders
+from routers import admin, auth, coupons, fiscal, images, menu, orders
 
 
 # Startup runs before the yield, shutdown after it. Add your own setup/teardown here.
@@ -66,6 +66,7 @@ api_router.include_router(auth.router)
 api_router.include_router(menu.router)
 api_router.include_router(orders.router)
 api_router.include_router(admin.router)
+api_router.include_router(fiscal.router)
 api_router.include_router(images.router)
 api_router.include_router(coupons.public_router)
 api_router.include_router(coupons.admin_router)

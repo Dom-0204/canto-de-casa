@@ -41,7 +41,8 @@ com upload de fotos), Loja (abrir/fechar + WhatsApp) e Clientes (por telefone).
 - `POST /orders` — 201; 409 loja fechada; 400 troco<total / cupom inválido / abaixo do
   mínimo; 422 entrega sem endereço. Aceita `coupon_code`.
 - `GET /orders?ids=` · `GET /orders/{id}` · `GET /orders/{id}/pix.svg`
-- `POST /coupons/validate` {code, subtotal} → desconto (público)
+- `POST /coupons/validate` {code, subtotal} → desconto (público) · `GET /coupons/active`
+  (selo público na home)
 - `POST /images` (multipart, admin) · `GET /images/{id}` (público, cache imutável)
 - `POST /auth/login` · `POST /auth/logout` · `GET /auth/me`
 - Admin (cookie): `GET /admin/orders`, `PATCH /admin/orders/{id}/status`,
@@ -52,12 +53,13 @@ com upload de fotos), Loja (abrir/fechar + WhatsApp) e Clientes (por telefone).
   /admin/addons/{id}`, `GET|POST|PATCH|DELETE /admin/coupons/{id}`
 
 ## Fluxos-chave
-- Cliente: `/` (busca + chips de categoria) → sheet (tamanho, adicionais, obs, qtd) →
+- Cliente: `/` (busca + chips de categoria + **selo de cupons ativos — toque copia o código**) → sheet (tamanho, adicionais, obs, qtd) →
   `/carrinho` (cupom aplicável) → `/checkout` → `/pedido/{id}` (poll 10s, Pix QR +
   copia-e-cola + aviso de confirmação pela loja, botão "Pedir novamente", WhatsApp).
   `/pedidos` lista histórico (localStorage) com "Pedir novamente" por pedido.
 - Admin: `/admin` → senha → abas Visão geral (poll 30s), Cozinha/KDS (kanban 4 colunas,
-  poll 8s, beep em pedido novo), Pedidos (lista), Cardápio (CRUD + fotos + esgotado),
+  poll 8s, beep em pedido novo, **pendentes/em preparo com 15+ min ganham borda vermelha
+  e "15+ min esperando"**), Pedidos (lista), Cardápio (CRUD + fotos + esgotado),
   Loja, Clientes.
 
 ## Fatos de seed / teste

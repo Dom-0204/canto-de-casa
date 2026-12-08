@@ -1,0 +1,62 @@
+{
+  "provedor_integracao": "Focus NFe / Nuvem Fiscal (Simulado)",
+  "modelo": "65",
+  "serie": 1,
+  "numero": 101,
+  "natureza_operacao": "VENDA AO CONSUMIDOR",
+  "forma_emissao": "1",
+  "justificativa_contingencia": null,
+  "data_emissao": "2026-12-07T23:55:00+00:00",
+  "tipo_documento": "1",
+  "finalidade_emissao": "1",
+  "presenca_comprador": "1",
+  "cnpj_emitente": "12345678000199",
+  "nome_emitente": "PASTELARIA CANTO DE CASA LTDA",
+  "uf_emitente": "CE",
+  "consumidor_final": "1",
+  "nome_destinatario": "Cliente Balcão",
+  "telefone_destinatario": "88999990000",
+  "items": [
+    {
+      "numero_item": 1,
+      "codigo_produto": "pastel-moda",
+      "descricao": "Pastel Moda da Casa (Único)",
+      "origem_tributaria": "producao_propria",
+      "cfop": "5101",
+      "codigo_ncm": "19059090",
+      "unidade_comercial": "UN",
+      "quantidade_comercial": 1,
+      "valor_unitario_comercial": 10.0,
+      "valor_bruto": 10.0,
+      "icms_situacao_tributaria": "102",
+      "icms_origem": "0",
+      "cbs_aliquota_estimada": 0.009,
+      "ibs_aliquota_estimada": 0.001
+    },
+    {
+      "numero_item": 2,
+      "codigo_produto": "refri-lata",
+      "descricao": "Refrigerante Lata (Único)",
+      "origem_tributaria": "revenda_st",
+      "cfop": "5405",
+      "codigo_ncm": "22021000",
+      "cest": "0300700",
+      "unidade_comercial": "UN",
+      "quantidade_comercial": 1,
+      "valor_unitario_comercial": 6.0,
+      "valor_bruto": 6.0,
+      "icms_situacao_tributaria": "500",
+      "icms_origem": "0",
+      "cbs_aliquota_estimada": 0.009,
+      "ibs_aliquota_estimada": 0.001
+    }
+  ],
+  "valor_desconto": 0.0,
+  "valor_total": 16.0,
+  "formas_pagamento": [
+    {
+      "forma_pagamento": "17",
+      "valor_pagamento": 16.0
+    }
+  ]
+}
