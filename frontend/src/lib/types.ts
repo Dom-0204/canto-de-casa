@@ -40,6 +40,22 @@ export interface MenuResponse {
   whatsapp: string;
 }
 
+export type StaffRole = "dono" | "gerente" | "funcionario";
+export type StaffPermission =
+  | "dashboard"
+  | "cozinha"
+  | "pedidos"
+  | "cardapio"
+  | "loja"
+  | "clientes"
+  | "fiscal";
+
+export interface AuthSession {
+  authenticated: boolean;
+  role: StaffRole | null;
+  permissions: StaffPermission[];
+}
+
 export type OrderStatus = "pendente" | "em_preparo" | "saiu_para_entrega" | "entregue" | "cancelado";
 export type PaymentMethod = "pix" | "dinheiro" | "cartao_credito" | "cartao_debito";
 export type Fulfillment = "entrega" | "retirada";

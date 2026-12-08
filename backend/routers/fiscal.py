@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends
 from pymongo import ReturnDocument
 
-from lib.auth import require_admin
+from lib.auth import require_roles
 from lib.db import db
 from lib.fiscal import build_nfce_api_payload
 from models.fiscal import (
@@ -17,7 +17,7 @@ from models.fiscal import (
 )
 from models.orders import Order, OrderItem
 
-router = APIRouter(dependencies=[Depends(require_admin)])
+router = APIRouter(dependencies=[Depends(require_roles("dono"))])
 
 
 def _as_utc(value: datetime | None) -> datetime | None:

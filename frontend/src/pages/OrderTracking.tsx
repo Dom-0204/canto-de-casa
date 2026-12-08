@@ -74,7 +74,7 @@ export default function OrderTracking() {
   return (
     <div className="min-h-svh bg-[#FFFDF9] pb-28 text-[#2A1810]">
       <Header storeOpen={menu.data?.store_open} />
-      <div className="mx-auto max-w-4xl space-y-4 px-4 pt-4">
+      <main id="main-content" className="mx-auto max-w-4xl space-y-4 px-4 pt-4">
         {order.isPending && (
           <div className="flex flex-col items-center py-16" data-testid="tracking-loading">
             <Flame className="h-9 w-9 animate-pulse text-[#D9381E]" />
@@ -316,7 +316,7 @@ export default function OrderTracking() {
             </div>
           </>
         )}
-      </div>
+      </main>
       <BottomNavigation />
     </div>
   );

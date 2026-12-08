@@ -16,8 +16,13 @@ com upload de fotos), Loja (abrir/fechar + WhatsApp) e Clientes (por telefone).
 
 ## Auth (papéis)
 - **Sem login de cliente** — pedidos anônimos, rastreio por URL /pedido/{id}.
-- **Admin: senha única** (env `ADMIN_PASSWORD`, default `cantodecasa123`) → POST /api/auth/login
-  seta cookie httpOnly `canto_admin` (JWT HS256, 7 dias). Rotas /api/admin/* exigem cookie.
+- **Equipe:** `dono` (`ADMIN_PASSWORD`, default `cantodecasa123`), `gerente`
+  (`MANAGER_PASSWORD`, default `gerente123`) e `funcionario` (`STAFF_PASSWORD`,
+  default `cozinha123`). `/api/auth/login` aceita o perfil e a senha e seta o cookie
+  httpOnly `canto_admin` (JWT HS256, 7 dias); `/api/auth/me` retorna perfil e permissões.
+- Permissões: dono (dashboard, cozinha, pedidos, cardápio, loja, clientes e fiscal);
+  gerente (cozinha, pedidos, cardápio, loja e clientes); funcionário (cozinha e pedidos).
+  Configure senhas próprias no ambiente de produção.
 
 ## Modelo de dados (Mongo, db "app"; ids uuid4 string)
 - `categories`: {id, name, addon_price, sort_order} — preço do adicional é REGRA DA
@@ -43,21 +48,22 @@ com upload de fotos), Loja (abrir/fechar + WhatsApp) e Clientes (por telefone).
 - `GET /orders?ids=` · `GET /orders/{id}` · `GET /orders/{id}/pix.svg`
 - `POST /coupons/validate` {code, subtotal} → desconto (público) · `GET /coupons/active`
   (selo público na home)
-- `POST /images` (multipart, admin) · `GET /images/{id}` (público, cache imutável)
+- `POST /images` (multipart, dono/gerente) · `GET /images/{id}` (público, cache imutável)
 - `POST /auth/login` · `POST /auth/logout` · `GET /auth/me`
-- Admin (cookie): `GET /admin/orders`, `PATCH /admin/orders/{id}/status`,
-  `GET /admin/dashboard` (faturamento/pedidos/ticket do dia + contagens + top 7 dias +
-  pausados), `GET /admin/customers` (agregado por telefone), `GET|PUT /admin/settings`,
-  `GET /admin/menu`, `POST|PATCH|DELETE /admin/products/{id}`, `POST|PATCH|DELETE
-  /admin/categories/{id}` (DELETE 409 se tem produtos), `POST|PATCH|DELETE
-  /admin/addons/{id}`, `GET|POST|PATCH|DELETE /admin/coupons/{id}`
+- Admin: pedidos e atualização de status para os três perfis; dashboard e NFC-e só para
+  dono; configurações (PUT), clientes, cardápio e cupons para dono/gerente. Leitura de
+  configurações fica disponível para todos os perfis autenticados.
+- Menu (dono/gerente): `GET /admin/menu`, CRUD de produtos, categorias e adicionais.
+- Cupons (dono/gerente): `GET|POST|PATCH|DELETE /admin/coupons/{id}`.
+- Fiscal (dono): `/admin/fiscal/*`.
 
 ## Fluxos-chave
 - Cliente: `/` (busca + chips de categoria + **selo de cupons ativos — toque copia o código**) → sheet (tamanho, adicionais, obs, qtd) →
   `/carrinho` (cupom aplicável) → `/checkout` → `/pedido/{id}` (poll 10s, Pix QR +
   copia-e-cola + aviso de confirmação pela loja, botão "Pedir novamente", WhatsApp).
   `/pedidos` lista histórico (localStorage) com "Pedir novamente" por pedido.
-- Admin: `/admin` → senha → abas Visão geral (poll 30s), Cozinha/KDS (kanban 4 colunas,
+- Admin: `/admin` → perfil e senha → abas conforme as permissões. Visão geral (poll 30s),
+  Cozinha/KDS (kanban 4 colunas,
   poll 8s, beep em pedido novo, **pendentes/em preparo com 15+ min ganham borda vermelha
   e "15+ min esperando"**), Pedidos (lista), Cardápio (CRUD + fotos + esgotado),
   Loja, Clientes.
@@ -70,4 +76,4 @@ com upload de fotos), Loja (abrir/fechar + WhatsApp) e Clientes (por telefone).
   NÃO recebem dinheiro até trocar `PIX_KEY` no backend/.env.
 - Cupons de teste no banco: BEMVINDO10 (percentual 10%), CUPOMMIN (fixo R$5, mínimo R$100).
 - Pedidos de exemplo: vários com código de 4 letras (ver painel Pedidos).
-- Senha do painel: `cantodecasa123` (ver memory/test_credentials.md).
+- Senhas padrão da equipe: ver memory/test_credentials.md.

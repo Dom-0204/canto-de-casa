@@ -30,7 +30,7 @@ export function CategoryChips({ categories, active, onChange }: CategoryChipsPro
   return (
     <div
       data-testid="category-chips"
-      className="scrollbar-none sticky top-0 z-20 -mx-4 overflow-x-auto bg-[#FFFDF9]/95 px-4 py-2 backdrop-blur-xl"
+      className="scrollbar-none sticky top-[124px] z-20 -mx-4 overflow-x-auto bg-[#FFFDF9]/95 px-4 py-2 backdrop-blur-xl"
     >
       <div className="flex w-max gap-2">
         {chips.map((chip) => {
@@ -43,7 +43,7 @@ export function CategoryChips({ categories, active, onChange }: CategoryChipsPro
               data-testid={`category-chip-${chip.id}`}
               onClick={() => onChange(chip.id)}
               className={cn(
-                "relative flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-bold transition-colors",
+                "relative flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-bold transition-colors focus-visible:ring-2 focus-visible:ring-[#D9381E]",
                 selected ? "text-white" : "border border-[#E8DDD5] bg-card text-[#2A1810]",
               )}
             >

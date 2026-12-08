@@ -131,6 +131,10 @@
   html {
     @apply font-sans;
     }
+  :focus-visible {
+    outline: 2px solid #D9381E;
+    outline-offset: 2px;
+  }
 }
 
 @keyframes cart-pulse {

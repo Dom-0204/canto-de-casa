@@ -136,7 +136,7 @@ export default function Checkout() {
   return (
     <div className="min-h-svh bg-[#FFFDF9] pb-28 text-[#2A1810]">
       <Header storeOpen={menu.data?.store_open} />
-      <div className="mx-auto max-w-4xl space-y-4 px-4 pt-4">
+      <main id="main-content" className="mx-auto max-w-4xl space-y-4 px-4 pt-4">
         <h1 className="font-heading text-2xl font-extrabold">Finalizar pedido</h1>
 
         {cart.items.length === 0 ? (
@@ -357,7 +357,7 @@ export default function Checkout() {
             </Button>
           </>
         )}
-      </div>
+      </main>
       <BottomNavigation />
     </div>
   );

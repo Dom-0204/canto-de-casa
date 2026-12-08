@@ -4,7 +4,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
 
-from lib.auth import require_admin
+from lib.auth import require_roles
 from lib.db import db
 
 router = APIRouter()
@@ -13,7 +13,11 @@ ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_BYTES = 5 * 1024 * 1024
 
 
-@router.post("/images", status_code=201, dependencies=[Depends(require_admin)])
+@router.post(
+    "/images",
+    status_code=201,
+    dependencies=[Depends(require_roles("dono", "gerente"))],
+)
 async def upload_image(file: UploadFile = File(...)):
     content_type = (file.content_type or "").lower()
     if content_type not in ALLOWED_TYPES:

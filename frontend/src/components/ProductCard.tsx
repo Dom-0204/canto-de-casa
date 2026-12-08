@@ -62,7 +62,7 @@ export function ProductCard({ product, index = 0, onOpen }: ProductCardProps) {
             onClick={() => onOpen(product)}
             disabled={!product.available}
             className={cn(
-              "flex h-11 items-center gap-1 rounded-full px-4 text-sm font-bold shadow-md transition-transform active:scale-95",
+              "flex h-11 items-center gap-1 rounded-full px-4 text-sm font-bold shadow-md transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-[#D9381E]",
               product.available
                 ? "bg-[#D9381E] text-white shadow-[#D9381E]/25"
                 : "cursor-not-allowed bg-muted text-muted-foreground shadow-none",

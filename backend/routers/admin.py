@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, HTTPException
 from pymongo import ReturnDocument
 
-from lib.auth import require_admin
+from lib.auth import require_admin, require_roles
 from lib.db import db
 from models.menu import (
     Addon,
@@ -79,7 +79,11 @@ async def get_settings():
     return StoreSettings(**doc)
 
 
-@router.put("/admin/settings", response_model=StoreSettings)
+@router.put(
+    "/admin/settings",
+    response_model=StoreSettings,
+    dependencies=[Depends(require_roles("dono", "gerente"))],
+)
 async def update_settings(body: SettingsUpdate):
     set_: dict = {"updated_at": datetime.now(timezone.utc)}
     if body.open is not None:
@@ -94,12 +98,20 @@ async def update_settings(body: SettingsUpdate):
 
 # ---- Menu catalog (read + full CRUD) ----
 
-@router.get("/admin/menu")
+@router.get(
+    "/admin/menu",
+    dependencies=[Depends(require_roles("dono", "gerente"))],
+)
 async def admin_menu():
     return await build_menu()
 
 
-@router.post("/admin/products", response_model=Product, status_code=201)
+@router.post(
+    "/admin/products",
+    response_model=Product,
+    status_code=201,
+    dependencies=[Depends(require_roles("dono", "gerente"))],
+)
 async def create_product(body: ProductCreate):
     category = await db.categories.find_one({"id": body.category_id})
     if not category:
@@ -122,7 +134,11 @@ async def create_product(body: ProductCreate):
     return product
 
 
-@router.patch("/admin/products/{product_id}", response_model=Product)
+@router.patch(
+    "/admin/products/{product_id}",
+    response_model=Product,
+    dependencies=[Depends(require_roles("dono", "gerente"))],
+)
 async def patch_product(product_id: str, body: ProductPatch):
     set_: dict = {}
     if body.available is not None:
@@ -145,14 +161,23 @@ async def patch_product(product_id: str, body: ProductPatch):
     return Product(**doc)
 
 
-@router.delete("/admin/products/{product_id}", status_code=204)
+@router.delete(
+    "/admin/products/{product_id}",
+    status_code=204,
+    dependencies=[Depends(require_roles("dono", "gerente"))],
+)
 async def delete_product(product_id: str):
     result = await db.products.delete_one({"id": product_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Produto não encontrado")
 
 
-@router.post("/admin/categories", response_model=Category, status_code=201)
+@router.post(
+    "/admin/categories",
+    response_model=Category,
+    status_code=201,
+    dependencies=[Depends(require_roles("dono", "gerente"))],
+)
 async def create_category(body: CategoryCreate):
     category = Category(
         id=_gen_id(body.name, "categoria"),
@@ -164,7 +189,11 @@ async def create_category(body: CategoryCreate):
     return category
 
 
-@router.patch("/admin/categories/{category_id}", response_model=Category)
+@router.patch(
+    "/admin/categories/{category_id}",
+    response_model=Category,
+    dependencies=[Depends(require_roles("dono", "gerente"))],
+)
 async def patch_category(category_id: str, body: CategoryPatch):
     set_: dict = {}
     if body.name is not None:
@@ -181,7 +210,11 @@ async def patch_category(category_id: str, body: CategoryPatch):
     return Category(**doc)
 
 
-@router.delete("/admin/categories/{category_id}", status_code=204)
+@router.delete(
+    "/admin/categories/{category_id}",
+    status_code=204,
+    dependencies=[Depends(require_roles("dono", "gerente"))],
+)
 async def delete_category(category_id: str):
     if await db.products.count_documents({"category_id": category_id}, limit=1) > 0:
         raise HTTPException(
@@ -193,7 +226,12 @@ async def delete_category(category_id: str):
         raise HTTPException(status_code=404, detail="Categoria não encontrada")
 
 
-@router.post("/admin/addons", response_model=Addon, status_code=201)
+@router.post(
+    "/admin/addons",
+    response_model=Addon,
+    status_code=201,
+    dependencies=[Depends(require_roles("dono", "gerente"))],
+)
 async def create_addon(body: AddonCreate):
     category = await db.categories.find_one({"id": body.category_id})
     if not category:
@@ -203,7 +241,10 @@ async def create_addon(body: AddonCreate):
     return addon
 
 
-@router.patch("/admin/addons/{addon_id}")
+@router.patch(
+    "/admin/addons/{addon_id}",
+    dependencies=[Depends(require_roles("dono", "gerente"))],
+)
 async def patch_addon(addon_id: str, body: AddonPatch):
     doc = await db.addons.find_one_and_update(
         {"id": addon_id},
@@ -215,7 +256,11 @@ async def patch_addon(addon_id: str, body: AddonPatch):
     return {"id": doc["id"], "available": doc["available"]}
 
 
-@router.delete("/admin/addons/{addon_id}", status_code=204)
+@router.delete(
+    "/admin/addons/{addon_id}",
+    status_code=204,
+    dependencies=[Depends(require_roles("dono", "gerente"))],
+)
 async def delete_addon(addon_id: str):
     result = await db.addons.delete_one({"id": addon_id})
     if result.deleted_count == 0:
@@ -224,7 +269,11 @@ async def delete_addon(addon_id: str):
 
 # ---- Dashboard operacional + clientes (tudo derivado dos pedidos reais) ----
 
-@router.get("/admin/dashboard", response_model=DashboardData)
+@router.get(
+    "/admin/dashboard",
+    response_model=DashboardData,
+    dependencies=[Depends(require_roles("dono"))],
+)
 async def dashboard():
     tz = ZoneInfo("America/Sao_Paulo")
     start_today = datetime.now(tz).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
@@ -270,7 +319,11 @@ async def dashboard():
     )
 
 
-@router.get("/admin/customers", response_model=list[CustomerEntry])
+@router.get(
+    "/admin/customers",
+    response_model=list[CustomerEntry],
+    dependencies=[Depends(require_roles("dono", "gerente"))],
+)
 async def customers():
     pipeline = [
         {"$sort": {"created_at": -1}},

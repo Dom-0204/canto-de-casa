@@ -19,13 +19,13 @@ export function FloatingCartBar() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 90, opacity: 0 }}
           transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="fixed inset-x-4 bottom-[76px] z-30"
+          className="fixed inset-x-4 bottom-[92px] z-30"
         >
           <button
             type="button"
             data-testid="floating-cart-bar"
             onClick={() => navigate("/carrinho")}
-            className="flex h-14 w-full items-center justify-between gap-3 rounded-full bg-[#1C120C] pl-5 pr-2 text-white shadow-xl shadow-black/25 transition-transform active:scale-[0.98]"
+            className="flex h-14 w-full items-center justify-between gap-3 rounded-full bg-[#1C120C] pl-5 pr-2 text-white shadow-xl shadow-black/25 transition-transform active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#D9381E]"
           >
             <span className="flex items-center gap-2.5" data-testid="floating-cart-summary">
               <span

@@ -6,14 +6,14 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from pymongo import ReturnDocument
 
-from lib.auth import require_admin
+from lib.auth import require_roles
 from lib.coupons import coupon_discount
 from lib.db import db
 from models.coupons import Coupon, CouponCreate, CouponPatch, CouponValidation
 from routers.orders import _as_utc
 
 public_router = APIRouter()
-admin_router = APIRouter(dependencies=[Depends(require_admin)])
+admin_router = APIRouter(dependencies=[Depends(require_roles("dono", "gerente"))])
 
 
 def _norm(code: str) -> str:

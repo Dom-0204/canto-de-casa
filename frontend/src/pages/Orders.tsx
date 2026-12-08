@@ -57,7 +57,7 @@ export default function Orders() {
   return (
     <div className="min-h-svh bg-[#FFFDF9] pb-28 text-[#2A1810]">
       <Header storeOpen={undefined} />
-      <div className="mx-auto max-w-4xl px-4 pt-4">
+      <main id="main-content" className="mx-auto max-w-4xl px-4 pt-4">
         <h1 className="font-heading text-2xl font-extrabold">Meus pedidos</h1>
 
         {ids.length === 0 ? (
@@ -129,7 +129,7 @@ export default function Orders() {
             ))}
           </ul>
         )}
-      </div>
+      </main>
       <BottomNavigation />
     </div>
   );
